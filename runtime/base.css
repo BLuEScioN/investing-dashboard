@@ -1,0 +1,65 @@
+/* Design tokens the page's styles expect, plus a few base styles. */
+:root {
+  color-scheme: light dark;
+  --font-anthropic-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-anthropic-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --cds-font-size-caption: 12.5px;
+  --cds-font-size-body: 15px;
+  --cds-font-size-heading: 17px;
+  --cds-font-size-title: 30px;
+  --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px;
+  --cds-gap-sm: 8px;
+  --cds-gap-md: 16px;
+  --cds-gap-lg: 24px;
+  --cds-pad-sm: 8px;
+  --cds-pad-lg: 20px;
+  --cds-radius: 10px;
+
+  --color-bg: #faf9f5;
+  --color-panel: #ffffff;
+  --color-fg: #1f1e1d;
+  --color-fg-muted: #6b6a66;
+  --color-border-line: #e3e1da;
+  --color-ok: #2f8a4c;
+  --color-bad: #c2452f;
+  --color-warn: #b7791f;
+  --cds-border: #e3e1da;
+  --cds-text-secondary: #6b6a66;
+  --cds-surface-popover: #ffffff;
+  --cds-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --cds-chart-axis: #c9c6bd;
+  --cds-chart-muted: #b9b6ad;
+  --cds-chart-reference: #8f8c84;
+  --cds-chart-status-critical: #c2452f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1c1b19;
+    --color-panel: #262523;
+    --color-fg: #eeece6;
+    --color-fg-muted: #a6a39b;
+    --color-border-line: #3a3936;
+    --color-ok: #5cbf7a;
+    --color-bad: #e0715b;
+    --color-warn: #e0a548;
+    --cds-border: #3a3936;
+    --cds-text-secondary: #a6a39b;
+    --cds-surface-popover: #2e2d2a;
+    --cds-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.5);
+    --cds-chart-axis: #4a4844;
+    --cds-chart-muted: #5d5b56;
+    --cds-chart-reference: #8a877f;
+    --cds-chart-status-critical: #e0715b;
+  }
+}
+html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
+#dash-root { max-width: 1280px; margin: 0 auto; padding: var(--cds-pad-lg); box-sizing: border-box; font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); }
+#dash-root svg { width: 100%; height: auto; display: block; overflow: visible; }
+#dash-root svg text { fill: var(--color-fg-muted); font-size: 11px; font-family: var(--font-anthropic-sans); }
+#dash-root .inv-chart { position: relative; }
+#dash-root details > summary { cursor: pointer; }
+#dash-root a { color: inherit; }
+#dash-root [data-draw^="mood-gauge"] svg { max-width: 340px; margin: 0 auto; }
+.dash-skeleton { color: transparent !important; background: var(--color-border-line); border-radius: 4px; }
+.dash-local-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-align: center; padding: var(--cds-gap-md); }

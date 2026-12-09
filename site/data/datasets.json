@@ -1,0 +1,12 @@
+{
+  "metrics": { "file": "metrics.csv", "format": "csv" },
+  "themes": { "file": "themes.json", "format": "json" },
+  "news": { "file": "news.json", "format": "json" },
+  "volatility": { "file": "volatility.json", "format": "json" },
+  "correlations": { "file": "correlations.json", "format": "json" },
+  "market": { "file": "market.json", "format": "json" },
+  "options_summary": { "file": "options_summary.json", "format": "json" },
+  "options_expiries": { "file": "options_expiries.json", "format": "json" },
+  "holdings": { "store": "holdings" },
+  "cash": { "store": "cash" }
+}

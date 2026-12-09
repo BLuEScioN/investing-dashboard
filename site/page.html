@@ -1,0 +1,772 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<link rel="stylesheet" href="portfolio.css">
+<style>
+  .inv { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+  .inv h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .inv h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .inv h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .inv p { margin: 0; }
+  .inv-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .inv-lede { font-size: var(--cds-font-size-body); max-width: 70ch; }
+  .inv-num { font-variant-numeric: tabular-nums; }
+  .inv-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+  .inv-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .inv-kpi-val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; display: block; margin: var(--cds-gap-xs) 0; }
+  .inv-pills { display: flex; flex-direction: column; gap: var(--cds-gap-sm); margin-top: var(--cds-gap-sm); }
+  .inv-pillrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .inv-pilltitle { min-width: 3.5em; }
+  .inv-pill { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+  .inv-pill[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+  .inv-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--cds-gap-md); }
+  .inv-chart { position: relative; min-height: 320px; }
+  .inv-chart svg { display: block; width: 100%; overflow: visible; }
+  .inv-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .inv-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); max-width: 240px; z-index: 5; }
+  .inv-tip b { display: block; color: var(--color-fg); }
+  .inv-tip span { display: block; color: var(--cds-text-secondary); }
+  .inv-tablewrap { overflow-x: auto; }
+  .inv-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .inv-table th, .inv-table td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+  .inv-table th:nth-child(-n+3), .inv-table td:nth-child(-n+3) { text-align: left; }
+  .inv-table th { cursor: pointer; user-select: none; color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); position: sticky; top: 0; background: var(--color-bg); }
+  .inv-table th[aria-sort="ascending"]::after { content: " ▲"; }
+  .inv-table th[aria-sort="descending"]::after { content: " ▼"; }
+  .inv-good { color: var(--color-ok); }
+  .inv-bad { color: var(--color-bad); }
+  .inv-warn { color: var(--color-warn); }
+  .inv-score { display: inline-block; min-width: 2.2em; text-align: center; border-radius: var(--cds-radius); padding: 1px 4px; border: 1px solid var(--color-border-line); }
+  .inv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+  .inv-list li { min-width: 0; }
+  .inv-list a { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .inv-chip { display: inline-block; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 0 8px; margin-right: 4px; }
+  .inv-brief dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--cds-gap-xs) var(--cds-gap-md); margin: var(--cds-gap-sm) 0 0; }
+  .inv-brief dt { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .inv-brief dd { margin: 0; }
+  .inv-gaps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
+  .inv details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  .inv details dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--cds-gap-xs) var(--cds-gap-md); }
+  .inv details dd { margin: 0; }
+  .inv-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+  .inv-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  @media (max-width: 520px) { .inv-brief dl, .inv details dl { grid-template-columns: 1fr; } }
+</style>
+
+<div class="inv">
+  <header id="top">
+    <h1>Investing Dashboard</h1>
+    <p class="inv-lede" id="takeaway">Of <b data-draw="k-tracked" data-source="summary" data-field="tracked" data-row="0" class="dash-skeleton">—</b> stocks tracked, <b data-draw="k-below" data-source="summary" data-field="below_200" data-row="0" class="dash-skeleton">—</b> trade below their 200-day average, and <b data-draw="k-cash" data-source="summary" data-field="cash_machines" data-row="0" class="dash-skeleton">—</b> turn at least <span data-draw="rule-fcf">—</span> of revenue into free cash flow.</p>
+    <p class="inv-muted">Metrics snapshot from stockanalysis.com, taken <span data-draw="asof-range" data-source="summary">—</span>. Not investment advice: a screen to decide what to research next.</p>
+  </header>
+
+  <nav class="inv-tabs" id="tabs" role="tablist" aria-label="Sections">
+    <button type="button" class="inv-tab" role="tab" data-tab="research" aria-selected="true">Research</button>
+    <button type="button" class="inv-tab" role="tab" data-tab="mood" aria-selected="false">Market mood</button>
+    <button type="button" class="inv-tab" role="tab" data-tab="options" aria-selected="false">Options</button>
+    <button type="button" class="inv-tab" role="tab" data-tab="portfolio" aria-selected="false">Portfolio</button>
+  </nav>
+
+  <section id="research" class="inv-panel">
+
+  <section class="inv-kpis" id="kpis" aria-label="Headline figures, all tracked stocks">
+    <div class="inv-card" id="kpi-below">
+      <div class="inv-muted">Below 200-day average</div>
+      <span class="inv-kpi-val dash-skeleton" data-draw="k-below2" data-source="summary" data-field="below_200_pct" data-row="0">—</span>
+      <div class="inv-muted">Share of all tracked stocks in a downtrend</div>
+    </div>
+    <div class="inv-card" id="kpi-upside">
+      <div class="inv-muted">Median analyst upside</div>
+      <span class="inv-kpi-val dash-skeleton" data-draw="k-upside" data-source="summary" data-field="median_upside" data-row="0">—</span>
+      <div class="inv-muted">Consensus price target vs price</div>
+    </div>
+    <div class="inv-card" id="kpi-cash">
+      <div class="inv-muted">Cash machines</div>
+      <span class="inv-kpi-val dash-skeleton" data-draw="k-cash2" data-source="summary" data-field="cash_machines" data-row="0">—</span>
+      <div class="inv-muted">Free-cash-flow margin of <span data-draw="rule-fcf">—</span> or more</div>
+    </div>
+    <div class="inv-card" id="kpi-burn">
+      <div class="inv-muted">Burning cash</div>
+      <span class="inv-kpi-val dash-skeleton" data-draw="k-burn" data-source="summary" data-field="burning" data-row="0">—</span>
+      <div class="inv-muted">Negative free cash flow, last 12 months</div>
+    </div>
+  </section>
+
+  <section class="inv-card" id="filter">
+    <h2>Themes</h2>
+    <p class="inv-muted">Pick a theme to filter the charts, scorecard and news.</p>
+    <div class="inv-pills" data-draw="theme-pills" data-source="themes" role="group" aria-label="Theme filter">—</div>
+    <div class="inv-brief" id="brief" data-draw="brief" data-source="themes" style="margin-top: var(--cds-gap-md);">—</div>
+  </section>
+
+  <section class="inv-grid2" id="charts">
+    <div class="inv-card" id="valuation-chart">
+      <h2>Valuation vs expected growth</h2>
+      <p class="inv-muted">Forward P/E (log scale) against analysts' 3-year revenue growth forecast. Top-left is cheap and fast-growing. Stocks without a forward P/E (mostly unprofitable) are left out.</p>
+      <div class="inv-chart" data-draw="scatter" data-source="metrics"></div>
+      <div class="inv-legend"><span><i style="background: var(--cds-chart-muted)"></i>Other themes</span><span data-draw="scatter-legend">—</span></div>
+      <details class="inv-help"><summary>How to read this chart</summary><p>Each dot is a stock. Further left means cheaper: forward P/E is the price divided by next year's expected earnings per share. Higher up means faster expected growth. Dots toward the top-left get more growth for each dollar of price. The scale is logarithmic, so each step right is a multiple (10, 20, 40), not a fixed amount. A high P/E isn't bad by itself if growth is high enough to justify it.</p></details>
+    </div>
+    <div class="inv-card" id="trend-chart">
+      <h2>Price vs 200-day average</h2>
+      <p class="inv-muted">How far each stock trades above or below its 200-day moving average, a common trend test. Deep negatives mean a downtrend; check whether the story or only the price changed.</p>
+      <div class="inv-chart" data-draw="trend" data-source="metrics signals"></div>
+      <details class="inv-help"><summary>How to read this chart</summary><p>The 200-day average smooths out about ten months of prices. Bars right of zero mean the price sits above it, a long-term uptrend. Bars left of zero mean a downtrend. Many investors treat a move back above the line as a sign the trend has turned. Very large positives can mean a stock has run ahead of itself. Very large negatives are either bargains or broken stories, and the news tells you which.</p></details>
+    </div>
+  </section>
+
+  <section class="inv-grid2" id="charts2">
+    <div class="inv-card" id="fcf-chart">
+      <h2>Free cash flow margin</h2>
+      <p class="inv-muted">Share of revenue left as free cash after capital spending, last 12 months. Bars in red burn cash.</p>
+      <div class="inv-chart" data-draw="fcf" data-source="metrics"></div>
+      <details class="inv-help"><summary>How to read this chart</summary><p>Free cash flow is the cash a business brings in minus what it spends on buildings and equipment: money it could hand back to owners. A 20% margin means 20 cents of every revenue dollar. Higher is sturdier. Negative means the company lives on cash in the bank or on raising money. Young growth companies often burn cash on purpose, so watch whether the number is improving, not only where it is.</p></details>
+    </div>
+    <div class="inv-card" id="upside-chart">
+      <h2>Analyst upside to price target</h2>
+      <p class="inv-muted">Consensus 12-month target vs latest price. Useful for sentiment, but targets lag price moves.</p>
+      <div class="inv-chart" data-draw="upside" data-source="metrics signals"></div>
+      <details class="inv-help"><summary>How to read this chart</summary><p>Upside is the average analyst price target compared with today's price. Analysts lean optimistic and are slow to cut targets after a drop, so large upside right after a selloff often means the price fell faster than opinions changed. Read it as sentiment, not a forecast. The portfolio model uses it as one input to expected return.</p></details>
+    </div>
+  </section>
+
+  <section class="inv-card" id="scorecard">
+    <h2>Scorecard</h2>
+    <p class="inv-muted">Click a column to sort. Score adds one point each for: forward P/E of <span data-draw="rule-pe">—</span> or less, 3-year growth forecast of <span data-draw="rule-growth">—</span> or more, FCF margin of <span data-draw="rule-fcf">—</span> or more, net cash, and price above its 200-day average.</p>
+    <details class="inv-help"><summary>How to use the score</summary><p>Each point is a simple yes-or-no test of value, growth, quality, balance sheet or trend. A 5 isn't a buy and a 0 isn't a sell: fast growers often fail the P/E and cash tests early in their lives. Use the score to find names worth a closer look, then read their news and numbers. Click any column heading to sort by it.</p></details>
+    <div class="inv-tablewrap">
+      <table class="inv-table" data-source="metrics" data-row-key="ticker" aria-label="Scorecard">
+        <thead><tr>
+          <th data-field="ticker" data-sort="ticker">Ticker</th>
+          <th data-field="name" data-sort="name">Company</th>
+          <th data-field="role" data-sort="role">What it does</th>
+          <th data-source="signals" data-field="score" data-sort="score" aria-sort="descending">Score</th>
+          <th data-field="price" data-sort="price">Price</th>
+          <th data-field="mcap" data-sort="mcap">Mkt cap</th>
+          <th data-field="fwd_pe" data-sort="fwd_pe">Fwd P/E</th>
+          <th data-field="fwd_ps" data-sort="fwd_ps">Fwd P/S</th>
+          <th data-field="rev_growth_3y" data-sort="rev_growth_3y">Growth fcst 3y</th>
+          <th data-field="gross_margin" data-sort="gross_margin">Gross margin</th>
+          <th data-field="fcf_margin" data-sort="fcf_margin">FCF margin</th>
+          <th data-field="fcf_yield" data-sort="fcf_yield">FCF yield</th>
+          <th data-field="net_cash" data-sort="net_cash">Net cash</th>
+          <th data-field="chg_52w" data-sort="chg_52w">52-wk</th>
+          <th data-source="signals" data-field="vs_ma200" data-sort="vs_ma200">vs 200d</th>
+          <th data-field="rsi" data-sort="rsi">RSI</th>
+          <th data-source="signals" data-field="upside" data-sort="upside">Upside</th>
+          <th data-field="consensus" data-sort="consensus">Analysts</th>
+          <th data-field="earnings_date" data-sort="earnings_date">Last/next earnings</th>
+          <th data-field="as_of" data-sort="as_of">Data as of</th>
+        </tr></thead>
+        <tbody data-draw="table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="inv-grid2" id="news-and-events">
+    <div class="inv-card" id="news">
+      <h2>News on your theses</h2>
+      <p class="inv-muted">Market-wide stories always show; the rest follow the theme filter.</p>
+      <ul class="inv-list" data-draw="news" data-source="news"></ul>
+    </div>
+    <div class="inv-card" id="earnings">
+      <h2>Upcoming earnings</h2>
+      <p class="inv-muted">Next reports on file for the selected theme. Earnings are where theses get confirmed or broken.</p>
+      <ul class="inv-list" data-draw="earnings" data-source="metrics"></ul>
+    </div>
+  </section>
+
+  <details id="definitions">
+    <summary>What the metrics mean</summary>
+    <dl>
+      <dt>Fwd P/E</dt><dd>Price divided by next year's expected earnings. Lower is cheaper, but compare within a theme: chip and memory makers are cyclical, so very low P/Es can mean peak earnings.</dd>
+      <dt>Fwd P/S</dt><dd>Market cap divided by next year's expected revenue. Use it for companies without profits yet.</dd>
+      <dt>Growth fcst 3y</dt><dd>Analysts' forecast for total revenue growth over three years.</dd>
+      <dt>FCF margin</dt><dd>Free cash flow (operating cash minus capital spending) as a share of revenue. The clearest sign of a business that funds itself.</dd>
+      <dt>FCF yield</dt><dd>Free cash flow divided by market cap: the cash return you buy at today's price.</dd>
+      <dt>Net cash</dt><dd>Cash minus debt. Negative means net debt.</dd>
+      <dt>vs 200d</dt><dd>Price relative to its 200-day moving average. A simple trend filter many investors use for sell discipline.</dd>
+      <dt>RSI</dt><dd>14-day relative strength index. Under 30 is often called oversold, over 70 overbought.</dd>
+      <dt>Upside</dt><dd>Consensus analyst price target relative to the latest price.</dd>
+      <dt>Score</dt><dd>0 to 5, one point each for value, growth, cash generation, balance sheet and trend. A quick screen, not a verdict.</dd>
+    </dl>
+  </details>
+  </section>
+
+  <section id="mood" class="inv-panel" hidden>
+    <div class="inv-card" id="mood-intro">
+      <h2>Market mood: fear &amp; greed</h2>
+      <p class="inv-lede" data-draw="mood-takeaway" data-source="mood_score">—</p>
+      <details class="inv-help" open><summary>What this is and how to use it</summary>
+        <p>A fear &amp; greed gauge boils several market readings down to one number from 0 (extreme fear) to 100 (extreme greed). It is built like CNN's well-known index: each reading is scored 0 to 100 against a normal range, then averaged. It's a contrarian tool. Extreme fear often shows up near short-term bottoms, when selling is overdone. Extreme greed often shows up before pullbacks. It says nothing about which stocks are good, and it can stay at an extreme for weeks, so use it to time adding and trimming, not to pick stocks.</p>
+        <p>There are two gauges. <b>Market</b> uses the S&amp;P 500, bonds and index options. <b>Your stocks</b> uses the 78 stocks you track and the options on the biggest of them, so it tells you how your AI-heavy themes feel, which can differ a lot from the market.</p>
+      </details>
+    </div>
+    <section class="inv-grid2" id="mood-gauges" aria-label="Fear and greed gauges">
+      <div class="inv-card">
+        <h3>Market</h3>
+        <div data-draw="mood-gauge-market" data-source="mood_score"></div>
+        <p><span class="inv-kpi-val" data-draw="mood-n-market" data-source="mood_score" data-field="score" data-where="group=market">—</span> <span data-draw="mood-l-market">—</span></p>
+      </div>
+      <div class="inv-card">
+        <h3>Your stocks</h3>
+        <div data-draw="mood-gauge-universe" data-source="mood_score"></div>
+        <p><span class="inv-kpi-val" data-draw="mood-n-universe" data-source="mood_score" data-field="score" data-where="group=universe">—</span> <span data-draw="mood-l-universe">—</span></p>
+      </div>
+    </section>
+    <div class="inv-card" id="mood-readings">
+      <h2>What's behind the scores</h2>
+      <div class="inv-chart" data-draw="mood-bars" data-source="mood" style="min-height: 200px;"></div>
+      <details class="inv-help"><summary>How to read this chart</summary><p>Each bar is one reading, scored 0 to 100. Bars past the dashed middle line (50) lean greedy, shown in green. Bars short of it lean fearful, shown in red. Readings marked with a dot belong to the "your stocks" gauge. When most bars agree, the signal is stronger. When they split, the market is undecided.</p></details>
+      <div class="inv-tablewrap" style="margin-top: var(--cds-gap-md);">
+        <table class="inv-table" data-source="mood" data-row-key="key" aria-label="Fear and greed readings">
+          <thead><tr><th data-field="group">Gauge</th><th data-field="label">Reading</th><th data-field="reading">Now</th><th data-field="score">Score</th><th data-field="band">Mood</th><th data-field="means">What it means</th></tr></thead>
+          <tbody data-draw="mood-table"></tbody>
+        </table>
+      </div>
+      <p class="inv-muted" style="margin-top: var(--cds-gap-sm);">These are snapshots, not a live feed. Each reading shows its date. CNN's version uses a 125-day average for momentum and NYSE-wide breadth; this one uses the 50 days of S&amp;P prices available and the breadth of your own list.</p>
+    </div>
+  </section>
+
+  <section id="options" class="inv-panel" hidden>
+    <div class="inv-card" id="opt-intro">
+      <h2>Options: what the market is betting on</h2>
+      <p class="inv-lede">An option is a contract that gives its buyer the right, but not the duty, to buy (a <b>call</b>) or sell (a <b>put</b>) 100 shares at a set price (the <b>strike</b>) until a set date (the <b>expiration</b>). Buyers pay a fee called the <b>premium</b>. People use calls to bet on a rise, puts to bet on a fall or to insure shares they own. Because options are priced from what traders expect, they show you the market's expectations in numbers.</p>
+      <details class="inv-help"><summary>Open interest, volume and why open interest matters to price</summary>
+        <p><b>Volume</b> counts contracts traded today. <b>Open interest</b> counts contracts still open, waiting to expire. Every contract has a buyer and a seller, so open interest alone doesn't tell you whether people are bullish or bearish. Comparing calls with puts does.</p>
+        <p>Open interest affects price through <b>dealer hedging</b>. The seller on the other side is usually a market maker who doesn't want to bet on direction, so they buy or sell shares to stay neutral. When a lot of open interest sits near the current price, dealers' hedging can push the stock either way:</p>
+        <ul>
+          <li><b>Pinning:</b> dealers buy dips and sell rallies, pulling the price toward big strikes into expiration. This is the idea behind "max pain".</li>
+          <li><b>Speeding up moves:</b> dealers chase the price, which makes moves bigger. This is what "gamma squeezes" are.</li>
+        </ul>
+        <p>Big expirations, especially the monthly ones on the third Friday and the quarterly "quad witching" in March, June, September and December, are when this matters most. After they pass, the hedges come off and stocks often move more freely.</p>
+        <p>The usual caveats apply. Hedging effects are short-term (days, not months), max pain works as a magnet only sometimes, and none of this changes what a company is worth.</p>
+      </details>
+    </div>
+
+    <div class="inv-card" id="opt-pick">
+      <h3>Pick a ticker</h3>
+      <div class="inv-pillrow" data-draw="opt-pills" data-source="options_summary" role="group" aria-label="Options ticker">—</div>
+      <section class="inv-kpis" style="margin-top: var(--cds-gap-md);" aria-label="Options summary">
+        <div><div class="inv-muted">Price</div><span class="inv-kpi-val" data-draw="opt-k-price" data-source="options_summary" data-field="price">—</span><div class="inv-muted">Close the options data is based on</div></div>
+        <div><div class="inv-muted">Implied volatility, 30 days</div><span class="inv-kpi-val" data-draw="opt-k-iv" data-source="options_summary" data-field="iv30">—</span><div class="inv-muted">Yearly move options are pricing</div></div>
+        <div><div class="inv-muted">Actual volatility, recent</div><span class="inv-kpi-val" data-draw="opt-k-hv" data-source="options_summary" data-field="hv">—</span><div class="inv-muted">How much it really moved</div></div>
+        <div><div class="inv-muted">IV percentile</div><span class="inv-kpi-val" data-draw="opt-k-ivpct" data-source="options_summary" data-field="iv_pct">—</span><div class="inv-muted">0 = cheapest options of the year, 100 = priciest</div></div>
+        <div><div class="inv-muted">Put/call, open interest</div><span class="inv-kpi-val" data-draw="opt-k-pcoi" data-source="options_summary" data-field="pc_oi">—</span><div class="inv-muted">Above 1 = more puts open</div></div>
+        <div><div class="inv-muted">Put/call, today's volume</div><span class="inv-kpi-val" data-draw="opt-k-pcvol" data-source="options_summary" data-field="pc_vol">—</span><div class="inv-muted">Fresh trading, more jumpy</div></div>
+        <div><div class="inv-muted">Open contracts</div><span class="inv-kpi-val" data-draw="opt-k-oi" data-source="options_summary" data-field="total_oi">—</span><div class="inv-muted">Calls plus puts, all expirations</div></div>
+      </section>
+      <h3 style="margin-top: var(--cds-gap-md);">What this says</h3>
+      <ul class="inv-list" data-draw="opt-read" data-source="options_summary options_expiries"></ul>
+    </div>
+
+    <div class="inv-card" id="opt-oi">
+      <h2>Where the open contracts sit</h2>
+      <p class="inv-muted">Open contracts per expiration date. The first color is calls (bottom), the second is puts (top). Solid bars are monthly expirations (third Friday), where most contracts pile up.</p>
+      <div class="inv-chart" data-draw="opt-oi-chart" data-source="options_expiries" style="min-height: 280px;"></div>
+      <details class="inv-help"><summary>How to read this chart</summary><p>Tall bars are dates when many contracts expire and dealer hedges come off. Expect choppier, "pinned" trading into those dates and freer moves after. A bar that is mostly puts means traders are hedged or bearish for that date; mostly calls means they are positioned for upside. Hover a bar for exact counts.</p></details>
+    </div>
+
+    <div class="inv-grid2">
+      <div class="inv-card" id="opt-range">
+        <h2>The range options are pricing</h2>
+        <p class="inv-muted">Shaded area: the expected move by each expiration (about a 68% chance of staying inside, one standard deviation). Dots: max pain for each expiration.</p>
+        <div class="inv-chart" data-draw="opt-cone" data-source="options_expiries options_summary" style="min-height: 280px;"></div>
+        <details class="inv-help"><summary>How to read this chart</summary><p>The cone widens with time because more can happen over longer periods. A wide cone means options are expensive and traders expect big swings. <b>Max pain</b> is the price at which the most option value would expire worthless. Some traders believe stocks drift toward it into expiration because of dealer hedging, but the evidence is mixed: treat it as a weak magnet, mostly in the final days. Dots far from the price matter less.</p></details>
+      </div>
+      <div class="inv-card" id="opt-termcard">
+        <h2>Fear by time horizon</h2>
+        <p class="inv-muted">Implied volatility for each expiration (line) against how much the stock actually moved recently (dashed).</p>
+        <div class="inv-chart" data-draw="opt-term" data-source="options_expiries options_summary" style="min-height: 240px;"></div>
+        <details class="inv-help"><summary>How to read this chart</summary><p>Normally the line slopes up: longer periods hold more uncertainty. When the near-term end is higher than the far end, traders are paying up for protection right now. That's a stress signal, common during selloffs and before earnings. When the line sits below the dashed "actual" line, options are pricing calmer days ahead than the ones just lived through.</p></details>
+      </div>
+    </div>
+
+    <div class="inv-card" id="opt-compare-card">
+      <h2>Compare tickers</h2>
+      <p class="inv-muted">Click a row to load it above. Orange IV percentile = options near their most expensive of the year. Red put/call = put-heavy, green = call-heavy.</p>
+      <div class="inv-tablewrap">
+        <table class="inv-table" data-source="options_summary" data-row-key="ticker" aria-label="Options summary by ticker">
+          <thead><tr><th data-field="ticker">Ticker</th><th data-field="iv30">IV 30d</th><th data-field="hv">Actual vol</th><th data-field="iv_pct">IV pctile</th><th data-field="pc_oi">P/C open</th><th data-field="pc_vol">P/C volume</th><th data-field="total_oi">Open contracts</th><th data-field="top_expiry">Biggest expiry</th></tr></thead>
+          <tbody data-draw="opt-compare"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <details id="opt-glossary">
+      <summary>Options glossary</summary>
+      <dl>
+        <dt>Call / put</dt><dd>The right to buy (call) or sell (put) 100 shares at the strike price before expiration.</dd>
+        <dt>Strike</dt><dd>The price written into the contract.</dd>
+        <dt>In / out of the money</dt><dd>A call is in the money when the stock is above its strike, a put when it is below. Out-of-the-money options are cheap and expire worthless if the move never comes.</dd>
+        <dt>Premium</dt><dd>What the buyer pays. The seller keeps it if the option expires worthless.</dd>
+        <dt>Implied volatility (IV)</dt><dd>The yearly move that option prices imply. 60% IV means options are priced for about a 60% move over a year, or about 17% over a month (divide by the square root of 12).</dd>
+        <dt>Actual (historical) volatility</dt><dd>How much the stock really moved over a recent stretch, on the same yearly scale.</dd>
+        <dt>IV percentile</dt><dd>Share of days in the past year when IV was lower than now.</dd>
+        <dt>Put/call ratio</dt><dd>Puts divided by calls. Readings far from a stock's normal are a contrarian sign: extreme fear or extreme greed.</dd>
+        <dt>Expected move</dt><dd>The ± range options price by an expiration, about one standard deviation.</dd>
+        <dt>Max pain</dt><dd>The price at which option holders as a group lose the most at expiration.</dd>
+        <dt>Gamma</dt><dd>How fast an option's sensitivity to the stock changes. Lots of gamma near the price is what makes dealer hedging pin or accelerate moves.</dd>
+        <dt>Quad witching</dt><dd>The third Friday of March, June, September and December, when stock options, index options and futures all expire together.</dd>
+      </dl>
+      <p class="inv-muted">Data: optioncharts.io summaries as of the Dec 4, 2026 close (<a data-draw="opt-source" href="https://optioncharts.io/" target="_blank" rel="noopener">optioncharts.io</a>). Strike-by-strike open interest (call and put "walls") isn't available here, so this tab works by expiration date.</p>
+    </details>
+  </section>
+
+
+  <section id="portfolio" class="inv-panel" hidden>
+    <div class="inv-card" id="pf-intro">
+      <h2>Portfolio</h2>
+      <p class="inv-muted">Holdings you add here are saved to your account and only you can see them. Values use each stock's snapshot price, dated at the top of the page. The model portfolio, risk and return figures are rough estimates built from that snapshot, not financial advice.</p>
+    </div>
+
+    <section class="inv-kpis" id="pf-kpis" aria-label="Net worth">
+      <div class="inv-card"><div class="inv-muted">Net worth</div><span class="inv-kpi-val dash-skeleton" data-draw="pf-k-total" data-source="networth" data-field="total" data-row="0">—</span><div class="inv-muted">Holdings plus cash</div></div>
+      <div class="inv-card"><div class="inv-muted">Invested</div><span class="inv-kpi-val dash-skeleton" data-draw="pf-k-invested" data-source="networth" data-field="invested" data-row="0">—</span><div class="inv-muted">Market value of holdings</div></div>
+      <div class="inv-card"><div class="inv-muted">Unrealized gain</div><span class="inv-kpi-val dash-skeleton" data-draw="pf-k-gain" data-source="networth" data-field="gain" data-row="0">—</span><div class="inv-muted">Versus what you paid</div></div>
+      <div class="inv-card"><div class="inv-muted">Harvestable losses</div><span class="inv-kpi-val dash-skeleton" data-draw="pf-k-tlh" data-source="networth" data-field="harvestable" data-row="0">—</span><div class="inv-muted">Taxable lots past the harvest rule</div></div>
+    </section>
+
+    <div class="inv-card" id="pf-holdings">
+      <h2>Your holdings</h2>
+      <p class="inv-muted">Add each purchase as its own lot, so tax-loss and holding-period signals are accurate.</p>
+      <form class="pf-form" id="pf-add">
+        <label>Ticker<input class="pf-ticker" name="ticker" list="pf-tickers" autocomplete="off" required></label>
+        <label>Shares<input type="number" name="shares" step="any" min="0" required></label>
+        <label>Cost per share<input type="number" name="cost" step="any" min="0" required></label>
+        <label>Bought<input type="date" name="bought" min="1980-01-01" max="2030-12-31"></label>
+        <label>Account<select name="account"><option value="taxable">Taxable</option><option value="ira">IRA / 401k</option><option value="roth">Roth</option></select></label>
+        <button class="pf-btn" type="submit">Add lot</button>
+      </form>
+      <datalist id="pf-tickers" data-draw="pf-tickers" data-source="metrics"></datalist>
+      <form class="pf-form" id="pf-cash-form">
+        <label>Cash<input type="number" name="cash" step="any" min="0"></label>
+        <button class="pf-btn" type="submit">Save cash</button>
+        <span class="inv-muted">Currently <b data-draw="pf-cash-now" data-source="networth" data-field="cash" data-row="0">—</b></span>
+      </form>
+      <p class="pf-note inv-good" id="pf-saved" hidden>Saved.</p>
+      <p class="pf-note inv-bad" id="pf-unsaved" hidden>That wasn't saved. Check your connection and try again.</p>
+      <p class="pf-note inv-bad" id="pf-invalid" hidden>Enter a ticker, a number of shares and a cost per share.</p>
+      <div class="inv-tablewrap">
+        <table class="inv-table" data-source="positions" data-row-key="id" aria-label="Holdings">
+          <thead><tr>
+            <th data-field="ticker">Ticker</th><th data-field="account">Account</th><th data-field="bought">Bought</th>
+            <th data-field="shares">Shares</th><th data-field="cost">Cost</th><th data-field="price">Price</th>
+            <th data-field="value">Value</th><th data-field="gain">Gain</th><th data-field="gain_pct">Gain %</th>
+            <th data-field="ticker_weight">Weight</th><th data-field="target">Model</th><th data-field="days">Days held</th><th>Remove</th>
+          </tr></thead>
+          <tbody data-draw="pf-positions"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="inv-card" id="pf-generator">
+      <h2>Generate a model portfolio</h2>
+      <p class="inv-muted">Turn the dials. The model ranks every stock on quality, growth, value and trend, keeps those within your risk level, then sizes positions. "Best risk/return" trades expected return against volatility at the level the risk dial sets.</p>
+      <form class="pf-form" id="pf-dials">
+        <label>Risk: <b data-draw="pf-risk-label">—</b><input type="range" name="pf_risk" min="1" max="5" step="1"></label>
+        <label>Positions<input type="number" name="pf_n" min="3" max="30" step="1"></label>
+        <label>Max per stock %<input type="number" name="pf_maxpos" min="3" max="50" step="1"></label>
+        <label>Max per theme %<input type="number" name="pf_maxtheme" min="10" max="100" step="5"></label>
+        <label>Method<select name="pf_mode"><option value="sharpe">Best risk/return</option><option value="score">Score-weighted</option></select></label>
+      </form>
+      <div class="pf-themes" data-draw="pf-themes" data-source="themes" role="group" aria-label="Themes to include">—</div>
+      <details class="inv-help"><summary>How the dials work</summary><p>Lower risk keeps steadier, profitable companies and spreads money more evenly. Higher risk allows volatile names and bigger bets. "Best risk/return" picks the weights that give the most expected return for each unit of volatility, and it counts how stocks move together: two chip stocks diversify you less than a chip stock and a biotech. The caps stop one stock or theme from taking over. Expected returns lean on analyst targets, so treat them as rough.</p></details>
+      <section class="inv-kpis" style="margin-top: var(--cds-gap-md);" aria-label="Model portfolio estimates">
+        <div><div class="inv-muted">Expected return, 12 mo</div><span class="inv-kpi-val dash-skeleton" data-draw="pf-m-ret" data-source="modelstats" data-field="exp_ret" data-row="0">—</span></div>
+        <div><div class="inv-muted">Estimated volatility</div><span class="inv-kpi-val dash-skeleton" data-draw="pf-m-vol" data-source="modelstats" data-field="vol" data-row="0">—</span></div>
+        <div><div class="inv-muted">Sharpe ratio</div><span class="inv-kpi-val dash-skeleton" data-draw="pf-m-sharpe" data-source="modelstats" data-field="sharpe" data-row="0">—</span></div>
+        <div><div class="inv-muted">Left in cash</div><span class="inv-kpi-val dash-skeleton" data-draw="pf-m-cash" data-source="modelstats" data-field="cash_pct" data-row="0">—</span></div>
+      </section>
+      <div class="inv-grid2" style="margin-top: var(--cds-gap-md);">
+        <div class="inv-chart" data-draw="pf-weights" data-source="model"></div>
+        <div class="inv-tablewrap">
+          <table class="inv-table" data-source="model" data-row-key="ticker" aria-label="Model portfolio">
+            <thead><tr><th data-field="ticker">Ticker</th><th data-field="name">Company</th><th data-field="theme_label">Theme</th><th data-field="weight">Weight</th><th data-field="exp_ret">Exp. return</th><th data-field="vol">Volatility</th><th data-field="vol_source">Vol basis</th><th data-field="risk">Risk</th></tr></thead>
+            <tbody data-draw="pf-model"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="inv-card" id="pf-exposure">
+      <h2>Where you're over- and under-indexed</h2>
+      <p class="inv-muted">Your holdings by theme against the model portfolio. Each stock counts toward its main theme.</p>
+      <div class="inv-chart" data-draw="pf-exposure" data-source="exposure"></div>
+      <details class="inv-help"><summary>How to read this chart</summary><p>Bars to the right mean you hold more of that theme than the model. Bars to the left mean less. A gap isn't wrong by itself, but it's where your results will differ most from the model's, for better or worse.</p></details>
+    </div>
+
+    <div class="inv-card" id="pf-signals">
+      <h2>Signals: rebalance, take profits, harvest losses</h2>
+      <p class="inv-muted">Rebalance when a position drifts more than <span data-draw="pf-rule-band">—</span> points from the model. Take profits on a lot up <span data-draw="pf-rule-tp">—</span> or more, or up <span data-draw="pf-rule-tp2">—</span> while overbought. Harvest a taxable lot down <span data-draw="pf-rule-tlh">—</span> or more and at least <span data-draw="pf-rule-tlh-usd">—</span>. After harvesting, don't buy the same stock back within 30 days (wash-sale rule); the suggested swap keeps you in the theme.</p>
+      <ul class="inv-list pf-actions" data-draw="pf-actions" data-source="actions"></ul>
+      <details class="inv-help"><summary>How to use the signals</summary><p>Signals are reminders, not orders. Taking profit trims part of a big winner to lock in gains and cut concentration. Tax-loss harvesting sells a losing lot to book a loss that can offset gains on your taxes, then swaps into a similar stock in the same theme so you stay invested. Check the Market mood tab before acting: extreme greed is a better time to trim, extreme fear a better time to add.</p></details>
+    </div>
+
+    <div class="inv-card" id="pf-forecast">
+      <h2>Forecast</h2>
+      <p class="inv-muted">Projected value from your holdings (or the starting amount below if you have none), using the estimated return and volatility. The band covers the middle 80% of outcomes.</p>
+      <form class="pf-form" id="pf-forecast-dials">
+        <label>Years<select name="pf_years"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="30">30</option></select></label>
+        <label>Monthly contribution<input type="number" name="pf_monthly" min="0" step="100"></label>
+        <label>Starting amount (if no holdings)<input type="number" name="pf_start" min="0" step="1000"></label>
+      </form>
+      <p data-draw="pf-forecast-text" data-source="forecast">—</p>
+      <div class="inv-chart" data-draw="pf-forecast-chart" data-source="forecast"></div>
+      <details class="inv-help"><summary>How to read this chart</summary><p>The solid line is the middle path: half of outcomes end above it and half below. The shaded band runs from the 10th to the 90th percentile, so about 1 in 10 outcomes ends below its bottom edge. Returns start at the model's one-year estimate and ease toward 9% a year, because high expected returns rarely last. Swings also drag the middle path down over time, which is why lower-volatility portfolios can compound better than their average return suggests.</p></details>
+    </div>
+
+    <details id="pf-method">
+      <summary>How the model works</summary>
+      <dl>
+        <dt>Risk score</dt><dd>0 to 5, one point each for: market cap under $10B, negative free cash flow, no forward P/E or a forward P/E over 60 or forward P/S over 15, short interest over 10%, and a 52-week move over 60% or a price more than 30% under its 200-day average. The risk dial keeps stocks scoring at or below its setting.</dd>
+        <dt>Volatility</dt><dd>Half measured, half long-run. The measured part is annualized from about 50 days of daily closes (mostly late September to early December 2026, a turbulent stretch that includes the November selloff). The long-run part is 22% plus 8 points per risk point. Blending keeps one rough quarter from dominating. SPCX, FLY, PL, SMMT and GH had no price history available and ANT has traded too briefly, so those use their theme's median measured volatility in place of their own.</dd>
+        <dt>Expected return</dt><dd>Starts at 8% a year and moves with analyst upside to the consensus target, with diminishing weight on big upsides (8% + 22% × tanh((upside − 10%) / 60%)), so it stays between about −14% and +30%. Targets run optimistic, so they are shrunk hard.</dd>
+        <dt>Correlation</dt><dd>Measured from the same daily closes for every pair of stocks with overlapping history, then pulled toward a starting guess (0.65 in the same main theme, 0.5 in the same group of themes, 0.3 otherwise) with weight 20 / (days + 20), so about 30% guess and 70% data for 49 shared days. Pairs without history use the guess alone. Spreading across groups that don't move together lowers volatility most.</dd>
+        <dt>Best risk/return</dt><dd>Mean-variance optimization: it searches for the weights that maximize expected return minus a penalty for variance, within your position and theme caps, and with each group of themes capped at twice the theme cap. The risk dial sets the penalty (12 at Conservative down to 1.5 at Aggressive) and the highest risk score allowed. The Sharpe ratio shown is return above a 4.5% cash rate, divided by volatility.</dd>
+        <dt>Forecast</dt><dd>Year one uses the estimated return; after that the return halves its gap to 9% a year each year, since one year of analyst upside can't compound for a decade. The middle line subtracts volatility drag (half the variance). The band is the 10th to 90th percentile.</dd>
+        <dt>Over-indexed</dt><dd>Your weight in a theme minus the model's weight in it.</dd>
+      </dl>
+    </details>
+  </section>
+</div>
+
+<script>
+  window.INV = { fwdPe: 25, growth: 25, fcf: 20 };
+  window.INV_THEME = window.INV_THEME || '';
+  window.INV_SORT = window.INV_SORT || { key: 'score', dir: -1 };
+  window.invN = (v) => (v === null || v === undefined || v === '' || isNaN(+v)) ? null : +v;
+
+  dash.calc('signals', {
+    title: 'Per-stock signals',
+    description: 'Upside to target, distance from the 200-day average, and the 0-5 score, worked out from the metrics snapshot.',
+    inputs: ['metrics'],
+    fn: (metrics) => metrics.map((r) => {
+      const n = (v) => (v === null || v === undefined || v === '' || isNaN(+v)) ? null : +v;
+      const price = n(r.price), ma200 = n(r.ma200), target = n(r.target), fpe = n(r.fwd_pe), fps = n(r.fwd_ps);
+      const growth = n(r.rev_growth_3y), fcfm = n(r.fcf_margin), cash = n(r.net_cash);
+      const upside = price && target ? Math.round((target / price - 1) * 1000) / 10 : null;
+      const vs_ma200 = price && ma200 ? Math.round((price / ma200 - 1) * 1000) / 10 : null;
+      const value = fpe !== null ? (fpe > 0 && fpe <= 25) : (fps !== null && fps <= 5);
+      const score = (value ? 1 : 0) + (growth !== null && growth >= 25 ? 1 : 0) + (fcfm !== null && fcfm >= 20 ? 1 : 0)
+        + (cash !== null && cash > 0 ? 1 : 0) + (vs_ma200 !== null && vs_ma200 >= 0 ? 1 : 0);
+      return { ticker: r.ticker, upside, vs_ma200, score };
+    }),
+  });
+
+  dash.calc('summary', {
+    title: 'Headline figures',
+    description: 'Counts and medians across every tracked stock.',
+    inputs: ['metrics', 'signals'],
+    fn: (metrics, signals) => {
+      const n = (v) => (v === null || v === undefined || v === '' || isNaN(+v)) ? null : +v;
+      const below = signals.filter((s) => s.vs_ma200 !== null && s.vs_ma200 < 0).length;
+      const withTrend = signals.filter((s) => s.vs_ma200 !== null).length;
+      const ups = signals.map((s) => s.upside).filter((u) => u !== null).sort((a, b) => a - b);
+      const mid = ups.length ? (ups.length % 2 ? ups[(ups.length - 1) / 2] : (ups[ups.length / 2 - 1] + ups[ups.length / 2]) / 2) : null;
+      const dates = metrics.map((r) => r.as_of).filter(Boolean).sort();
+      return [{
+        tracked: metrics.length,
+        below_200: below,
+        below_200_pct: withTrend ? Math.round(below / withTrend * 100) : null,
+        median_upside: mid === null ? null : Math.round(mid * 10) / 10,
+        cash_machines: metrics.filter((r) => n(r.fcf_margin) !== null && n(r.fcf_margin) >= 20).length,
+        burning: metrics.filter((r) => n(r.fcf) !== null && n(r.fcf) < 0).length,
+        first_as_of: dates[0] || null,
+        last_as_of: dates[dates.length - 1] || null,
+      }];
+    },
+  });
+
+  // Shared helpers (no writes outside drawings)
+  window.invFmt = {
+    pct: (v, d = 0) => v === null ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(d)}%`,
+    pctPlain: (v, d = 0) => v === null ? '—' : `${v.toFixed(d)}%`,
+    money: (v) => v === null ? '—' : `$${v >= 1000 ? d3.format(',.0f')(v) : v >= 100 ? v.toFixed(0) : v.toFixed(2)}`,
+    big: (b) => b === null ? '—' : (Math.abs(b) >= 1e12 ? `${(b / 1e12).toFixed(2)}T` : Math.abs(b) >= 1e9 ? `${(b / 1e9).toFixed(1)}B` : `${(b / 1e6).toFixed(0)}M`),
+    x: (v) => v === null ? '—' : (v >= 100 ? v.toFixed(0) : v.toFixed(1)),
+    date: (s) => { if (!s) return '—'; const d = new Date(`${s}T00:00:00Z`); return d3.utcFormat('%b %-d, %Y')(d); },
+  };
+  window.invThemeLabel = () => {
+    const t = dash.data('themes');
+    const m = new Map();
+    if (t.status === 'ok') t.data.forEach((r) => m.set(r.id, r.label));
+    return m;
+  };
+  window.invRows = () => {
+    const m = dash.data('metrics'), s = dash.data('signals');
+    if (m.status !== 'ok') return { status: m.status, rows: [] };
+    const sig = new Map((s.status === 'ok' ? s.data : []).map((r) => [r.ticker, r]));
+    const N = window.invN;
+    const rows = m.data.map((r) => {
+      const g = sig.get(r.ticker) || {};
+      const o = { ...r };
+      ['price','mcap','pe','fwd_pe','ps','fwd_ps','rev','gross_margin','op_margin','fcf','fcf_margin','fcf_yield','net_cash','chg_52w','ma50','ma200','rsi','short_float','target','rev_growth_3y','roic'].forEach((k) => { o[k] = N(r[k]); });
+      o.upside = g.upside ?? null; o.vs_ma200 = g.vs_ma200 ?? null; o.score = g.score ?? null;
+      return o;
+    });
+    return { status: 'ok', rows };
+  };
+  window.invIn = (r, id) => String(r.theme || '').split(' ').includes(id);
+  window.invSel = (rows) => window.INV_THEME ? rows.filter((r) => window.invIn(r, window.INV_THEME)) : rows;
+  window.invTip = (box) => {
+    let tip = box.querySelector('.inv-tip');
+    if (!tip) { tip = document.createElement('div'); tip.className = 'inv-tip'; tip.hidden = true; box.appendChild(tip); }
+    return {
+      show(ev, lines) {
+        tip.replaceChildren(...lines.map((l, i) => { const e = document.createElement(i === 0 ? 'b' : 'span'); e.textContent = l; return e; }));
+        tip.hidden = false;
+        const r = box.getBoundingClientRect();
+        let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+        if (x + 240 > r.width) x = Math.max(0, ev.clientX - r.left - 250);
+        tip.style.left = `${x}px`; tip.style.top = `${y}px`;
+      },
+      hide() { tip.hidden = true; },
+    };
+  };
+  window.invRedraw = () => ['theme-pills', 'scatter', 'scatter-legend', 'trend', 'fcf', 'upside', 'table', 'news', 'earnings', 'brief'].forEach((d) => dash.draw(d));
+
+  // Sorting: listen on header clicks, set aria-sort, redraw the table
+  document.querySelectorAll('.inv-table th[data-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const key = th.getAttribute('data-sort');
+      const cur = window.INV_SORT;
+      window.INV_SORT = { key, dir: cur.key === key ? -cur.dir : (['ticker','name','role','consensus','earnings_date'].includes(key) ? 1 : -1) };
+      document.querySelectorAll('.inv-table th[data-sort]').forEach((h) => h.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', window.INV_SORT.dir === 1 ? 'ascending' : 'descending');
+      dash.draw('table');
+    });
+  });
+</script>
+
+<script>
+  const F = window.invFmt;
+  const setSkel = (el, status) => el.classList.toggle('dash-skeleton', status === 'loading');
+
+  // Fixed rules printed wherever they show
+  dash.draw('rule-fcf', (el) => { el.textContent = `${window.INV.fcf}%`; });
+  dash.draw('rule-pe', (el) => { el.textContent = `${window.INV.fwdPe}`; });
+  dash.draw('rule-growth', (el) => { el.textContent = `${window.INV.growth}%`; });
+
+  const summaryDraw = (field, fmt) => (el) => {
+    const s = dash.data('summary');
+    setSkel(el, s.status);
+    el.textContent = s.status === 'ok' && s.data[0] ? fmt(s.data[0][field]) : '—';
+  };
+  dash.draw('k-tracked', summaryDraw('tracked', (v) => `${v}`));
+  dash.draw('k-below', summaryDraw('below_200', (v) => `${v}`));
+  dash.draw('k-cash', summaryDraw('cash_machines', (v) => `${v}`));
+  dash.draw('k-below2', summaryDraw('below_200_pct', (v) => v === null ? '—' : `${v}%`));
+  dash.draw('k-upside', summaryDraw('median_upside', (v) => F.pct(v, 0)));
+  dash.draw('k-cash2', summaryDraw('cash_machines', (v) => `${v}`));
+  dash.draw('k-burn', summaryDraw('burning', (v) => `${v}`));
+  dash.draw('asof-range', (el) => {
+    const s = dash.data('summary');
+    el.textContent = s.status === 'ok' && s.data[0] ? `${F.date(s.data[0].first_as_of)} to ${F.date(s.data[0].last_as_of)}` : '—';
+  });
+
+  dash.draw('theme-pills', (el) => {
+    const t = dash.data('themes');
+    el.replaceChildren();
+    if (t.status !== 'ok') { el.textContent = t.status === 'error' ? 'Themes failed to load.' : '—'; return; }
+    const rows = [...t.data].sort((a, b) => a.order - b.order);
+    const mk = (label, id) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'inv-pill'; b.textContent = label;
+      b.setAttribute('aria-pressed', String((window.INV_THEME || '') === id));
+      b.onclick = () => { window.INV_THEME = id; window.invRedraw(); };
+      return b;
+    };
+    const row = (title, items) => {
+      const d = document.createElement('div'); d.className = 'inv-pillrow';
+      const s = document.createElement('span'); s.className = 'inv-muted inv-pilltitle'; s.textContent = title; d.appendChild(s);
+      items.forEach((x) => d.appendChild(x)); return d;
+    };
+    el.append(
+      row('Themes', [mk('All themes', ''), ...rows.map((r) => mk(r.label, r.id))]),
+    );
+  });
+
+  dash.draw('brief', (el) => {
+    const t = dash.data('themes');
+    el.replaceChildren();
+    if (t.status !== 'ok') { el.textContent = t.status === 'error' ? 'Theme notes failed to load.' : '—'; return; }
+    const r = t.data.find((x) => x.id === window.INV_THEME);
+    if (!r) { const p = document.createElement('p'); p.className = 'inv-muted'; p.textContent = 'Showing all themes. Pick one to see why it matters, what to watch, and notable private companies.'; el.appendChild(p); return; }
+    const h = document.createElement('h3'); h.textContent = r.label + (r.group === 'radar' ? ' (on the radar)' : '');
+    const dl = document.createElement('dl');
+    [['Why it matters', r.why], ['What to watch', r.watch], ['Private names', r.private]].forEach(([k, v]) => {
+      if (!v) return;
+      const dt = document.createElement('dt'); dt.textContent = k;
+      const dd = document.createElement('dd'); dd.textContent = v;
+      dl.append(dt, dd);
+    });
+    el.append(h, dl);
+  });
+
+  dash.draw('scatter-legend', (el) => {
+    const lab = window.invThemeLabel();
+    el.replaceChildren();
+    const i = document.createElement('i'); i.style.background = dash.colors[0];
+    el.append(i, document.createTextNode(window.INV_THEME ? (lab.get(window.INV_THEME) || 'Selected theme') : 'All themes'));
+  });
+
+  dash.draw('scatter', (el) => {
+    const { status, rows } = window.invRows();
+    el.replaceChildren();
+    if (status !== 'ok') { el.textContent = status === 'error' ? 'Metrics failed to load.' : '—'; return; }
+    const pts = rows.filter((r) => r.fwd_pe !== null && r.fwd_pe > 0 && r.rev_growth_3y !== null);
+    const W = el.clientWidth || 400, H = 320, m = { t: 10, r: 16, b: 34, l: 44 };
+    const x = d3.scaleLog().domain([2.5, 300]).range([m.l, W - m.r]).clamp(true);
+    const y = d3.scaleLinear().domain([Math.min(-10, d3.min(pts, (d) => d.rev_growth_3y)), d3.max(pts, (d) => d.rev_growth_3y) * 1.05]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Scatter of forward P/E against 3-year revenue growth forecast');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues([3, 5, 10, 20, 50, 100, 200]).tickFormat(d3.format('~s'))).call((g) => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat((d) => `${d}%`)).call((g) => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+    svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('Forward P/E →');
+    svg.append('line').attr('x1', x(INV.fwdPe)).attr('x2', x(INV.fwdPe)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+    const sel = window.INV_THEME;
+    const on = (d) => !sel || window.invIn(d, sel);
+    const tip = window.invTip(el);
+    const g = svg.append('g');
+    const ordered = [...pts].sort((a, b) => on(a) - on(b));
+    g.selectAll('circle').data(ordered).join('circle')
+      .attr('cx', (d) => x(d.fwd_pe)).attr('cy', (d) => y(d.rev_growth_3y)).attr('r', (d) => on(d) ? 5.5 : 4)
+      .style('fill', (d) => on(d) ? dash.colors[0] : 'var(--cds-chart-muted)').style('opacity', (d) => on(d) ? 0.95 : 0.5)
+      .on('mousemove', (ev, d) => tip.show(ev, [`${d.ticker} · ${d.name}`, `Fwd P/E ${F.x(d.fwd_pe)}`, `3y growth forecast ${F.pct(d.rev_growth_3y)}`, `Score ${d.score ?? '—'}/5`]))
+      .on('mouseleave', () => tip.hide());
+    if (sel) {
+      g.selectAll('text.lbl').data(ordered.filter(on)).join('text').attr('class', 'lbl')
+        .attr('x', (d) => x(d.fwd_pe) + 7).attr('y', (d) => y(d.rev_growth_3y) + 4).text((d) => d.ticker);
+    }
+  });
+
+  const barChart = (el, items, opts) => {
+    el.replaceChildren();
+    if (!items.length) { const p = document.createElement('p'); p.className = 'inv-muted'; p.textContent = 'No data for this theme.'; el.appendChild(p); return; }
+    const W = el.clientWidth || 400, rowH = 18, m = { t: 6, r: 54, b: 6, l: 52 };
+    const H = m.t + m.b + items.length * rowH;
+    const ext = d3.extent(items, (d) => d.v); const lo = Math.min(0, ext[0]), hi = Math.max(0, ext[1]);
+    const x = d3.scaleLinear().domain([lo, hi === lo ? lo + 1 : hi]).nice().range([m.l, W - m.r]);
+    const y = d3.scaleBand().domain(items.map((d) => d.k)).range([m.t, H - m.b]).padding(0.2);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', opts.label);
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+    const tip = window.invTip(el);
+    const g = svg.selectAll('g.r').data(items).join('g').attr('class', 'r')
+      .on('mousemove', (ev, d) => tip.show(ev, d.tip)).on('mouseleave', () => tip.hide());
+    g.append('rect').attr('x', (d) => Math.min(x(0), x(d.v))).attr('y', (d) => y(d.k)).attr('height', y.bandwidth()).attr('width', (d) => Math.max(1, Math.abs(x(d.v) - x(0))))
+      .style('fill', (d) => d.bad ? 'var(--cds-chart-status-critical)' : dash.colors[0]);
+    g.append('text').attr('x', 4).attr('y', (d) => y(d.k) + y.bandwidth() / 2 + 4).text((d) => d.k);
+    g.append('text').attr('x', (d) => d.v >= 0 ? x(d.v) + 4 : x(0) + 4).attr('y', (d) => y(d.k) + y.bandwidth() / 2 + 4).text((d) => opts.fmt(d.v));
+  };
+
+  dash.draw('trend', (el) => {
+    const { status, rows } = window.invRows();
+    if (status !== 'ok') { el.replaceChildren(); el.textContent = status === 'error' ? 'Metrics failed to load.' : '—'; return; }
+    const items = window.invSel(rows).filter((r) => r.vs_ma200 !== null).sort((a, b) => b.vs_ma200 - a.vs_ma200)
+      .map((r) => ({ k: r.ticker, v: r.vs_ma200, bad: r.vs_ma200 < 0, tip: [`${r.ticker} · ${r.name}`, `${F.pct(r.vs_ma200, 1)} vs 200-day average`, `Price ${F.money(r.price)} · 200d ${F.money(r.ma200)}`, `RSI ${r.rsi ?? '—'}`] }));
+    barChart(el, items, { label: 'Bars showing percent above or below the 200-day moving average', fmt: (v) => F.pct(v, 0) });
+  });
+
+  dash.draw('fcf', (el) => {
+    const { status, rows } = window.invRows();
+    if (status !== 'ok') { el.replaceChildren(); el.textContent = status === 'error' ? 'Metrics failed to load.' : '—'; return; }
+    const items = window.invSel(rows).filter((r) => r.fcf !== null && r.rev)
+      .map((r) => ({ r, v: r.fcf_margin !== null ? r.fcf_margin : Math.max(-100, r.fcf / r.rev * 100) }))
+      .sort((a, b) => b.v - a.v)
+      .map(({ r, v }) => ({ k: r.ticker, v, bad: r.fcf < 0, tip: [`${r.ticker} · ${r.name}`, r.fcf < 0 ? `Burned ${F.big(-r.fcf)} in 12 months` : `FCF margin ${F.pctPlain(r.fcf_margin, 1)}`, `FCF ${F.big(r.fcf)} on revenue ${F.big(r.rev)}`, `FCF yield ${F.pctPlain(r.fcf_yield, 1)}`] }));
+    barChart(el, items, { label: 'Bars showing free cash flow margin; negative bars are capped at -100%', fmt: (v) => v <= -100 ? '≤ −100%' : `${v.toFixed(0)}%` });
+  });
+
+  dash.draw('upside', (el) => {
+    const { status, rows } = window.invRows();
+    if (status !== 'ok') { el.replaceChildren(); el.textContent = status === 'error' ? 'Metrics failed to load.' : '—'; return; }
+    const items = window.invSel(rows).filter((r) => r.upside !== null).sort((a, b) => b.upside - a.upside)
+      .map((r) => ({ k: r.ticker, v: r.upside, bad: r.upside < 0, tip: [`${r.ticker} · ${r.name}`, `Target ${F.money(r.target)} vs price ${F.money(r.price)}`, `${F.pct(r.upside, 1)} upside`, `Consensus: ${r.consensus || '—'}`] }));
+    barChart(el, items, { label: 'Bars showing analyst upside to consensus price target', fmt: (v) => F.pct(v, 0) });
+  });
+
+  dash.draw('table', (tb) => {
+    const { status, rows } = window.invRows();
+    tb.replaceChildren();
+    if (status !== 'ok') {
+      const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 20; td.style.textAlign = 'left';
+      td.textContent = status === 'error' ? 'Metrics failed to load.' : 'Loading…'; tr.appendChild(td); tb.appendChild(tr); return;
+    }
+    const { key, dir } = window.INV_SORT;
+    const list = [...window.invSel(rows)].sort((a, b) => {
+      const av = a[key], bv = b[key];
+      if (av === null || av === '' || av === undefined) return 1;
+      if (bv === null || bv === '' || bv === undefined) return -1;
+      return (typeof av === 'number' ? av - bv : String(av).localeCompare(String(bv))) * dir;
+    });
+    const cls = (v, goodHigh = true, lo = 0, hi = 0) => v === null ? '' : (goodHigh ? (v > hi ? 'inv-good' : v < lo ? 'inv-bad' : '') : (v < lo ? 'inv-good' : v > hi ? 'inv-bad' : ''));
+    list.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.setAttribute('data-key', encodeURIComponent(r.ticker));
+      const cell = (text, c) => { const td = document.createElement('td'); td.textContent = text; if (c) td.className = c; tr.appendChild(td); return td; };
+      const tk = cell(r.ticker); tk.style.fontWeight = 'var(--cds-font-weight-medium)';
+      cell(r.name);
+      const role = cell(r.role, 'inv-muted'); role.style.whiteSpace = 'normal'; role.style.minWidth = '180px';
+      const sc = cell(''); const b = document.createElement('span'); b.className = 'inv-score ' + (r.score >= 4 ? 'inv-good' : r.score <= 1 ? 'inv-bad' : ''); b.textContent = r.score === null ? '—' : `${r.score}/5`; sc.appendChild(b);
+      cell(F.money(r.price));
+      cell(F.big(r.mcap));
+      cell(F.x(r.fwd_pe), r.fwd_pe !== null && r.fwd_pe <= INV.fwdPe ? 'inv-good' : '');
+      cell(F.x(r.fwd_ps));
+      cell(F.pct(r.rev_growth_3y), r.rev_growth_3y !== null && r.rev_growth_3y >= INV.growth ? 'inv-good' : '');
+      cell(F.pctPlain(r.gross_margin));
+      cell(r.fcf_margin === null ? (r.fcf !== null && r.fcf < 0 ? 'burning' : '—') : F.pctPlain(r.fcf_margin), r.fcf_margin !== null && r.fcf_margin >= INV.fcf ? 'inv-good' : (r.fcf !== null && r.fcf < 0 ? 'inv-bad' : ''));
+      cell(F.pctPlain(r.fcf_yield, 1), cls(r.fcf_yield, true, 0, 4));
+      cell(F.big(r.net_cash), cls(r.net_cash, true, 0, 0));
+      cell(F.pct(r.chg_52w), cls(r.chg_52w));
+      cell(F.pct(r.vs_ma200), cls(r.vs_ma200));
+      cell(r.rsi === null ? '—' : r.rsi.toFixed(0), r.rsi === null ? '' : r.rsi < 30 ? 'inv-warn' : r.rsi > 70 ? 'inv-warn' : '');
+      cell(F.pct(r.upside));
+      cell(r.consensus || '—');
+      cell(r.earnings_date ? F.date(r.earnings_date) : '—');
+      cell(F.date(r.as_of), 'inv-muted');
+      tb.appendChild(tr);
+    });
+  });
+
+  dash.draw('news', (ul) => {
+    const n = dash.data('news');
+    ul.replaceChildren();
+    if (n.status !== 'ok') { const li = document.createElement('li'); li.textContent = n.status === 'error' ? 'News failed to load.' : 'Loading…'; ul.appendChild(li); return; }
+    const lab = window.invThemeLabel();
+    const sel = window.INV_THEME;
+    const items = [...n.data].filter((r) => !sel || r.theme === sel || r.theme === 'market').sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    if (!items.length) { const li = document.createElement('li'); li.className = 'inv-muted'; li.textContent = 'No stories saved for this theme yet.'; ul.appendChild(li); return; }
+    items.forEach((r) => {
+      const li = document.createElement('li');
+      const meta = document.createElement('div'); meta.className = 'inv-muted';
+      meta.textContent = `${F.date(r.date)} · ${r.source} · ${r.theme === 'market' ? 'Market' : (lab.get(r.theme) || r.theme)}`;
+      const url = String(r.url || '');
+      const head = (url.startsWith('https://') || url.startsWith('http://')) ? document.createElement('a') : document.createElement('div');
+      if (head.tagName === 'A') { head.href = url; head.target = '_blank'; head.rel = 'noopener'; }
+      head.textContent = r.headline;
+      const p = document.createElement('p'); p.textContent = r.summary; p.style.marginTop = '2px';
+      const chips = document.createElement('div'); chips.style.marginTop = '4px';
+      String(r.tickers || '').split(' ').filter(Boolean).forEach((t) => { const c = document.createElement('span'); c.className = 'inv-chip'; c.textContent = t; chips.appendChild(c); });
+      li.append(meta, head, p, chips);
+      ul.appendChild(li);
+    });
+  });
+
+  dash.draw('earnings', (ul) => {
+    const { status, rows } = window.invRows();
+    ul.replaceChildren();
+    if (status !== 'ok') { const li = document.createElement('li'); li.textContent = status === 'error' ? 'Metrics failed to load.' : 'Loading…'; ul.appendChild(li); return; }
+    const today = new Date().toISOString().slice(0, 10);
+    const items = window.invSel(rows).filter((r) => r.earnings_date && r.earnings_date >= today).sort((a, b) => a.earnings_date.localeCompare(b.earnings_date));
+    if (!items.length) { const li = document.createElement('li'); li.className = 'inv-muted'; li.textContent = 'No upcoming dates on file for this theme. Most companies here report again in late January to February.'; ul.appendChild(li); return; }
+    items.forEach((r) => {
+      const li = document.createElement('li');
+      const b = document.createElement('b'); b.textContent = `${F.date(r.earnings_date)} · ${r.ticker}`;
+      const s = document.createElement('div'); s.className = 'inv-muted'; s.textContent = `${r.name}: ${r.role}`;
+      li.append(b, s); ul.appendChild(li);
+    });
+  });
+
+</script>
+
+<script src="portfolio.js"></script>
+<script src="mood.js"></script>
+<script src="options.js"></script>

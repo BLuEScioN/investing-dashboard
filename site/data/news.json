@@ -1,0 +1,155 @@
+[
+ {
+  "date": "2026-12-04",
+  "theme": "space",
+  "tickers": "SPCX RKLB FLY ASTS TSLA",
+  "headline": "Nvidia unveils orbital computer for SpaceX; Tesla–SpaceX merger talks still open",
+  "summary": "Space stocks rallied on the week (RKLB +18%, FLY +17%, ASTS +13%). Barclays cut its ASTS target to $30 from $60. Tesla's chair said merger talks with SpaceX are progressing but not agreed.",
+  "source": "Stocktwits",
+  "url": "https://stocktwits.com/news-articles/markets/equity/spacex-week-nvidia-orbital-computer-tesla-merger-talks-rklb-fly-asts-leave-it-in-dust/cN54ZeMR9re"
+ },
+ {
+  "date": "2026-11-24",
+  "theme": "robotics",
+  "tickers": "TSLA NVDA MU",
+  "headline": "Humanoid robots: Tesla targets Optimus deliveries in late 2027",
+  "summary": "Tesla expects to deliver Optimus robots in late 2027. Nvidia and Micron are framed as the picks-and-shovels for robotics.",
+  "source": "Motley Fool via Mitrade",
+  "url": "https://www.mitrade.com/insights/news/live-news/article-8-2273327-20261124"
+ },
+ {
+  "date": "2026-11-20",
+  "theme": "market",
+  "tickers": "NVDA AMD AVGO MU",
+  "headline": "Nasdaq erases its 2026 gains as AI stocks sell off",
+  "summary": "Nasdaq fell over 5% in a day; the S&P 500 and Dow entered correction. Nvidia fell about 12%. Markets priced a more than 95% chance of a Fed rate hike in December on sticky inflation.",
+  "source": "IBTimes",
+  "url": "https://www.ibtimes.com/us-stocks-ai-selloff-nasdaq-market-decline-3810038"
+ },
+ {
+  "date": "2026-11-17",
+  "theme": "memory",
+  "tickers": "MU AVGO NVDA",
+  "headline": "Chip rout: DRAM price-fixing suit proceeds; AI spending forecast cut",
+  "summary": "A judge let a class action against Micron, Samsung and SK hynix go forward (claims unproven). SemiAnalysis cut its AI accelerator spending forecast by about 28% for 2028. 10-year yield at 5.13%.",
+  "source": "IBTimes Australia",
+  "url": "https://www.ibtimes.com.au/semiconductor-stocks-slide-nvidia-ai-trade-1878704"
+ },
+ {
+  "date": "2026-11-12",
+  "theme": "gpu",
+  "tickers": "NVDA",
+  "headline": "Jensen Huang resigns as Nvidia CEO; CFO Colette Kress named interim CEO",
+  "summary": "Leadership change at the most important AI chip company. Watch for a permanent CEO and whether guidance holds.",
+  "source": "TechCrunch",
+  "url": "https://techcrunch.com/2026/11/12/nvidias-jensen-huang-resigns-chipmaker-names-cfo-colette-kress-as-interim-ceo/"
+ },
+ {
+  "date": "2026-11-12",
+  "theme": "memory",
+  "tickers": "MU SNDK",
+  "headline": "Memory makers plan new price hikes as AI demand splits the market",
+  "summary": "TrendForce expects enterprise SSD prices up 15–20% in Q4 2026 and PC DRAM up 13–18%, as capacity shifts to HBM and server memory.",
+  "source": "TrendForce",
+  "url": "https://trendforce.com/news/2026/11/12/news-memory-makers-reportedly-plan-new-price-hikes-while-ai-demand-"
+ },
+ {
+  "date": "2026-10-17",
+  "theme": "defense",
+  "tickers": "AVAV PLTR",
+  "headline": "Counter-drone orders and new defense-AI venture",
+  "summary": "RTX won $729M in counter-drone contracts. AeroVironment signed four international partnerships. Ondas and Palantir plan Regna AI for sovereign military models.",
+  "source": "Stocktwits",
+  "url": "https://stocktwits.com/news-articles/markets/equity/rtx-counter-drone-orders-aerovironment-palantir-defense-ai/cZxjx4bRBtI"
+ },
+ {
+  "date": "2026-09-20",
+  "theme": "biotech",
+  "tickers": "TEM RXRX",
+  "headline": "Tempus and Recursion extend data deal; Tempus licenses Recursion's RNA foundation model",
+  "summary": "A sign that AI biotechs are monetizing models and data, not only drug candidates.",
+  "source": "Business Wire",
+  "url": "https://secure.businesswire.com/news/home/20260920789157/en/Tempus-and-Recursion-Extend-Existing-Data-License-Agreement-and-Enter-New-License-Agreement-for-Recursions-RNA-Foundation-Model"
+ },
+ {
+  "date": "2026-06-16",
+  "theme": "space",
+  "tickers": "SPCX",
+  "headline": "SpaceX is public: what to know after the record IPO",
+  "summary": "Priced at $135 and raised about $75B, the largest IPO ever. SpaceX lost $4.9B on about $18B of revenue in 2025.",
+  "source": "TechCrunch",
+  "url": "https://techcrunch.com/2026/06/16/spacex-is-public-everything-you-need-to-know-post-ipo/"
+ },
+ {
+  "date": "2026-05-27",
+  "theme": "defense",
+  "tickers": "PLTR",
+  "headline": "Anduril emerging as the next IPO giant, but no date yet",
+  "summary": "Anduril is valued at over $61B after a $5B round. Palantir is the most liquid public proxy.",
+  "source": "Invezz",
+  "url": "https://invezz.com/news/2026/05/27/after-spacex-openai-anthropic-anduril-is-emerging-as-the-next-ipo-giant/"
+ },
+ {
+  "date": "2026-05-14",
+  "theme": "gpu",
+  "tickers": "CBRS",
+  "headline": "Cerebras raises $5.5B in 2026's first huge tech IPO",
+  "summary": "The wafer-scale AI chipmaker listed on Nasdaq and roughly doubled on day one.",
+  "source": "TechCrunch",
+  "url": "https://techcrunch.com/2026/05/14/cerebras-raises-5-5b-kicking-off-2026s-ipo-season-with-a-bang"
+ },
+ {
+  "date": "2026-12-01",
+  "theme": "memory",
+  "tickers": "MU SNDK WDC STX",
+  "headline": "Memory selloff: Micron under 4x earnings, its lowest multiple since 2005",
+  "summary": "SanDisk rose over 850% Jan to Jun, then lost almost 70%. Investors fear the cycle has peaked: Micron revenue is expected to grow 109% in FY27, then 16% in FY28 and shrink after. Micron reports Dec 17.",
+  "source": "Advisor Perspectives",
+  "url": "https://www.advisorperspectives.com/articles/2026/12/01/memory-selloff-investors-markets-high-flyers"
+ },
+ {
+  "date": "2026-11-19",
+  "theme": "frontier",
+  "tickers": "ANT AMZN GOOGL",
+  "headline": "Anthropic lists on Nasdaq as ANT",
+  "summary": "Raised about $81B; shares jumped 30%+ then gave back much of it in the Nov 20 selloff. They have since recovered to near their highs.",
+  "source": "IBTimes",
+  "url": "https://www.ibtimes.com/us-stocks-ai-selloff-nasdaq-market-decline-3810038"
+ },
+ {
+  "date": "2026-11-27",
+  "theme": "energy",
+  "tickers": "FSLR LLY NVO AVGO AMAT",
+  "headline": "Five trends for 2027: AI build-out, GLP-1s, solar, rates, defense",
+  "summary": "Fortune flags a solar rush ahead of a 2027 tax-credit deadline and continued GLP-1 growth favoring Lilly.",
+  "source": "Fortune",
+  "url": "https://fortune.com/2026/11/27/best-stocks-to-invest-in-2027-five-market-trends-ai-interest-rates-weight-loss-drugs-solar-energy/"
+ },
+ {
+  "date": "2026-11-05",
+  "theme": "minerals",
+  "tickers": "MP",
+  "headline": "China pauses rare-earth exports again",
+  "summary": "Another export pause highlights how few non-Chinese suppliers exist; MP Materials is the main US alternative.",
+  "source": "Motley Fool",
+  "url": "https://fool.com/investing/2026/11/05/china-rare-earth-export-pause-usar-mp-materials"
+ },
+ {
+  "date": "2026-08-05",
+  "theme": "longevity",
+  "tickers": "BIOA NVO",
+  "headline": "Longevity goes to market: what investors are watching",
+  "summary": "BioAge fell over 60% after Novo Nordisk's ZEUS trial failed on July 31, 2026, showing how thin and volatile the public longevity market still is.",
+  "source": "GeneOnline",
+  "url": "https://www.geneonline.com/longevity-goes-to-market-stocks-capital-flows-and-what-investors-are-actually-watching/"
+ },
+ {
+  "date": "2026-05-26",
+  "theme": "cancer",
+  "tickers": "RVMD SMMT MRK BNTX",
+  "headline": "ASCO 2026: Revolution's pancreatic trial and PD-1/VEGF bispecifics take center stage",
+  "summary": "Revolution Medicines' RAS inhibitor had a plenary Phase III; Summit's ivonescimab and BioNTech/BMS's pumitamig are positioned as Keytruda challengers.",
+  "source": "BioSpace",
+  "url": "https://biospace.com/drug-development/all-eyes-on-revolution-bispecific-antibodies-and-more-at-asco26"
+ }
+]

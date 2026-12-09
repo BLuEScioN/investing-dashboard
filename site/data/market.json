@@ -1,0 +1,7 @@
+{"rows":[
+{"key":"sp500_vs_avg","label":"S&P 500 vs its recent average","value":-3.4,"unit":"%","as_of":"2026-12-04","detail":"SPY closed at 728.08, 3.4% under its 50-day average of 753.89","source":"stockanalysis.com SPY price history"},
+{"key":"junk_spread","label":"Junk-bond spread","value":3.48,"unit":"pts","as_of":"2026-12-03","detail":"ICE BofA US High Yield option-adjusted spread, down from 3.68 a week earlier","source":"FRED series BAMLH0A0HYM2"},
+{"key":"stocks_vs_bonds","label":"Stocks vs Treasuries, 20 days","value":-9.4,"unit":"pts","as_of":"2026-11-20","detail":"SPY fell 9.2% while TLT (long Treasuries) rose 0.1% over the 20 trading days to Nov 20","source":"stockanalysis.com SPY and TLT price history"},
+{"key":"spy_iv_pct","label":"S&P 500 implied volatility","value":84.92,"unit":"pctile","as_of":"2026-12-04","detail":"SPY 30-day implied volatility 17.92% (the VIX measures the same thing), higher than on 85% of days in the past year","source":"optioncharts.io SPY"},
+{"key":"spy_pc_vol","label":"S&P 500 put/call volume","value":1.2,"unit":"ratio","as_of":"2026-12-04","detail":"2.24M SPY puts traded against 1.86M calls","source":"optioncharts.io SPY"}
+],"meta":[{"label":"Note","value":"Snapshot readings gathered Dec 6, 2026. The scoring formulas are in the Market mood calc."}]}
