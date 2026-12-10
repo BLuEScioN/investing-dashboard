@@ -1,0 +1,200 @@
+[
+ {
+  "id": "frontier",
+  "label": "AI frontier labs",
+  "group": "core",
+  "why": "The companies building the most capable AI models. Anthropic listed on Nasdaq (ANT) on Nov 19, 2026; Google (Gemini/DeepMind), Microsoft (OpenAI stake), Meta, Amazon (Anthropic stake) and SpaceX (xAI) are the other public routes.",
+  "watch": "Model releases and benchmark leadership, revenue run-rate, compute costs vs revenue, lock-up expiries for ANT.",
+  "private": "OpenAI, Mistral, Safe Superintelligence, Thinking Machines (private).",
+  "order": 1
+ },
+ {
+  "id": "gpu",
+  "label": "GPUs & AI accelerators",
+  "order": 2,
+  "why": "The chips that train and run AI models. Revenue here leads the whole AI build-out.",
+  "watch": "Data-center revenue growth, gross margin (pricing power), hyperscaler capex guidance, export rules for China.",
+  "private": "Groq, SambaNova, Etched (private).",
+  "group": "core"
+ },
+ {
+  "id": "memory",
+  "label": "Memory & storage",
+  "order": 3,
+  "why": "Every AI GPU needs stacked HBM memory and fast storage; memory is the tightest bottleneck of 2026.",
+  "watch": "DRAM/NAND contract prices, HBM share, inventory days, capex plans. Memory is cyclical: peak margins often mean late-cycle.",
+  "private": "SK hynix and Samsung trade in Korea, not on US exchanges.",
+  "group": "core"
+ },
+ {
+  "id": "semicap",
+  "label": "Chipmaking & equipment",
+  "order": 4,
+  "why": "You track chip designers but not who makes the chips. TSMC fabs nearly every AI chip; ASML, Lam, Applied and KLA sell the tools. Strong cash flow, durable moats.",
+  "watch": "Wafer-fab equipment spend, China share of sales, TSMC monthly revenue.",
+  "private": "",
+  "group": "core"
+ },
+ {
+  "id": "networking",
+  "label": "Networking & optics",
+  "order": 5,
+  "why": "AI clusters are wired together with switches, optical transceivers and copper cables. One of the fastest-growing layers.",
+  "watch": "800G/1.6T optics ramps, hyperscaler concentration, gross margin.",
+  "private": "",
+  "group": "core"
+ },
+ {
+  "id": "hardware",
+  "label": "Computer components & servers",
+  "order": 6,
+  "why": "The companies that turn chips into racks: servers, boards, connectors and cables. Also covers your parts manufacturers.",
+  "watch": "Backlog, gross margin (often thin), working capital and free cash flow.",
+  "private": "",
+  "group": "core"
+ },
+ {
+  "id": "power",
+  "label": "Power & cooling for AI",
+  "order": 7,
+  "why": "Electricity is now the main limit on new data centers. Turbines, nuclear power and liquid cooling.",
+  "watch": "Power purchase deals with hyperscalers, turbine backlog, interest rates (utilities are rate-sensitive).",
+  "private": "Oklo and other small-reactor names are pre-revenue; left out for now.",
+  "group": "core"
+ },
+ {
+  "id": "cloud",
+  "label": "AI cloud & hyperscalers",
+  "order": 8,
+  "why": "Where AI actually runs: AWS, Azure, Google Cloud and Oracle, plus the GPU-rental neoclouds. Watch free cash flow: AI capex has pushed Amazon and Oracle into negative FCF.",
+  "watch": "Debt levels, contract backlog (RPO), customer concentration, financing costs.",
+  "private": "Crusoe, Lambda (private).",
+  "group": "core"
+ },
+ {
+  "id": "cyber",
+  "label": "Cybersecurity",
+  "order": 9,
+  "why": "Defensive spend that rises with AI adoption. Recurring revenue and high cash margins.",
+  "watch": "ARR growth, net retention, free cash flow margin.",
+  "private": "",
+  "group": "core"
+ },
+ {
+  "id": "bigtech",
+  "label": "Big Tech",
+  "order": 10,
+  "why": "The biggest AI spenders and the biggest cash generators.",
+  "watch": "Capex vs free cash flow, cloud growth, AI revenue disclosure.",
+  "private": "OpenAI is private. See the AI frontier labs theme for Anthropic.",
+  "group": "core"
+ },
+ {
+  "id": "space",
+  "label": "Space",
+  "order": 11,
+  "why": "Launch, satellite broadband and Earth data. SpaceX listed in June 2026 and re-rated the whole group.",
+  "watch": "Launch cadence, backlog, cash runway (most burn cash), dilution.",
+  "private": "Relativity Space, Stoke, Sierra Space (private).",
+  "group": "core"
+ },
+ {
+  "id": "defense",
+  "label": "Next-gen defense",
+  "order": 12,
+  "why": "Software, autonomy and cheap drones rather than legacy primes.",
+  "watch": "Contract wins and program-of-record status, backlog, margins, budget timing.",
+  "private": "Anduril is private (about $61B valuation, no IPO date). Shield AI and Saronic are private too. Palantir is the closest public proxy.",
+  "group": "core"
+ },
+ {
+  "id": "robotics",
+  "label": "Robotics & automation",
+  "order": 13,
+  "why": "Humanoids, surgical robots and factory cobots: AI moving into the physical world.",
+  "watch": "Unit shipments, recurring revenue per robot, Optimus timelines.",
+  "private": "Figure AI, 1X, Apptronik, Physical Intelligence (private).",
+  "group": "core"
+ },
+ {
+  "id": "quantum",
+  "label": "Quantum computing",
+  "order": 14,
+  "why": "Long-dated optionality. Tiny revenue, big valuations; position-size accordingly.",
+  "watch": "Qubit fidelity milestones, government contracts, cash runway, dilution.",
+  "private": "PsiQuantum, Quantinuum (private).",
+  "group": "core"
+ },
+ {
+  "id": "biotech",
+  "label": "AI-driven biotech",
+  "order": 15,
+  "why": "Nimble drug developers using AI for discovery, plus two cash-rich leaders for balance.",
+  "watch": "Cash runway, clinical readouts, partnership milestones. Early AI biotechs burn cash; Vertex and Lilly fund themselves.",
+  "private": "Isomorphic Labs, Xaira, Insilico (private or HK-listed).",
+  "group": "core"
+ },
+ {
+  "id": "cancer",
+  "label": "Cancer treatments",
+  "group": "core",
+  "why": "Next-generation cancer drugs (RAS inhibitors, PD-1/VEGF bispecifics, mRNA vaccines) and blood tests that catch cancer early or detect relapse.",
+  "watch": "Phase III readouts (ASCO in June, ESMO in the fall), FDA approvals, test reimbursement, Keytruda patent expiry in 2028.",
+  "private": "Many Chinese originators (Akeso trades in Hong Kong).",
+  "order": 16
+ },
+ {
+  "id": "longevity",
+  "label": "Longevity drugs",
+  "group": "core",
+  "why": "Drugs aimed at the biology of aging rather than one disease. Very few public pure-plays: most of the money is private. GLP-1 makers are the closest scaled proxy for healthspan.",
+  "watch": "Trial readouts (BioAge fell 60% after Novo's ZEUS trial failed in July 2026), FDA openness to aging endpoints, private-company IPOs.",
+  "private": "Altos Labs, Retro Biosciences, NewLimit, Loyal (private). Insilico Medicine is listed in Hong Kong. Unity Biotechnology has largely failed.",
+  "order": 17
+ },
+ {
+  "id": "obesity",
+  "label": "Obesity drugs (GLP-1)",
+  "group": "core",
+  "why": "One of the largest new drug markets ever. Lilly is winning share; Novo is cheap but growing slowly.",
+  "watch": "Script share, oral pill launches, Medicare coverage, pricing pressure.",
+  "private": "Many smaller GLP-1 developers (e.g. VKTX) are listed but pre-revenue.",
+  "order": 18
+ },
+ {
+  "id": "fintech",
+  "label": "Stablecoins & fintech",
+  "group": "core",
+  "why": "Stablecoins, tokenized stocks and prediction markets are growing fast under new US rules. Robinhood pairs growth with a ~59% FCF margin.",
+  "watch": "USDC supply and interest rates (Circle earns on reserves), crypto trading volumes, regulation.",
+  "private": "Kalshi, Polymarket, Stripe (private).",
+  "order": 19
+ },
+ {
+  "id": "energy",
+  "label": "Solar, storage & nuclear",
+  "group": "core",
+  "why": "The power gap for AI goes beyond turbines: uranium fuel, small reactors, US-made solar and grid batteries. Solar faces a 2027 tax-credit deadline rush.",
+  "watch": "Uranium contract prices, reactor licensing (NRC), tax-credit rules, storage margins.",
+  "private": "Commonwealth Fusion, TerraPower, X-energy (private). Oklo left out (stale data).",
+  "order": 20
+ },
+ {
+  "id": "minerals",
+  "label": "Critical minerals",
+  "group": "core",
+  "why": "China controls most rare-earth processing and keeps pausing exports. MP is the only US mine-to-magnet producer, with Pentagon backing.",
+  "watch": "China export rules, magnet plant ramp, government offtake deals.",
+  "private": "USA Rare Earth (USAR) and Critical Metals (CRML) are smaller, riskier listed peers.",
+  "order": 21
+ },
+ {
+  "id": "mobility",
+  "label": "Autonomous mobility",
+  "group": "core",
+  "why": "Robotaxis and electric air taxis are moving from pilots to paid service. Waymo (inside Alphabet) leads in the US.",
+  "watch": "Cities launched, paid rides per week, safety incidents, FAA certification for eVTOL.",
+  "private": "Waymo (Alphabet), Zoox (Amazon), Archer (ACHR) is a listed eVTOL peer.",
+  "order": 22
+ }
+]
