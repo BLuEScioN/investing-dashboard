@@ -31,8 +31,19 @@ npm run serve   # builds dist/ and serves it on http://localhost:8080
 
 It reads the API token from the `CLOUDFLARE_API_TOKEN` repo secret and skips the deploy, without failing, when the secret is missing.
 
-## Refresh the data
+## Data refresh
 
-Replace the files in `site/data/` and push to `main`.
+`.github/workflows/refresh-data.yml` ("Refresh data") runs `scripts/refresh.mjs` each weekday evening (01:30 UTC, Tuesday to Saturday). It uses Massive's free Stocks Basic plan (formerly Polygon.io, end-of-day only, 5 requests a minute) through the `MASSIVE_API_KEY` repo secret, and skips cleanly without it. It commits the changes, and the deploy workflow then publishes them.
+
+What it refreshes:
+- `site/data/metrics.csv`: price, `as_of`, 50- and 200-day averages, 14-day RSI and 52-week change. Price-based ratios (market cap, P/E, forward P/E, P/S, forward P/S, FCF yield) are rescaled to the new price. Fundamentals and analyst fields keep their snapshot values, and `fund_as_of` records their date.
+- `site/data/volatility.json` and `correlations.json`, from the last 90 trading days.
+- `site/data/market.json`: S&P 500 vs its 50-day average, stocks vs Treasuries over 20 days, and the junk-bond spread from FRED. The two options readings stay as a snapshot.
+
+Daily closes are kept in `history/closes.csv` (about 400 days; not deployed). The first run downloads every ticker's history, which takes about 17 minutes at the free rate limit. After that, each night is one request per trading day. Saturday's run re-downloads everything so splits are picked up. You can also run it by hand from the Actions tab, with "full" for a complete re-download.
+
+Fundamentals (`site/data/metrics.csv` columns other than the price fields) and the options files are updated by hand: edit them and push to `main`.
+
+`npm test` checks the refresh against a fake API.
 
 The repo uses SHA-256 git objects, which `actions/checkout` doesn't support, so the workflow checks out with `git init --object-format=sha256` and a shallow fetch.

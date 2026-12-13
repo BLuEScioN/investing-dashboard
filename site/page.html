@@ -56,7 +56,7 @@
   <header id="top">
     <h1>Investing Dashboard</h1>
     <p class="inv-lede" id="takeaway">Of <b data-draw="k-tracked" data-source="summary" data-field="tracked" data-row="0" class="dash-skeleton">—</b> stocks tracked, <b data-draw="k-below" data-source="summary" data-field="below_200" data-row="0" class="dash-skeleton">—</b> trade below their 200-day average, and <b data-draw="k-cash" data-source="summary" data-field="cash_machines" data-row="0" class="dash-skeleton">—</b> turn at least <span data-draw="rule-fcf">—</span> of revenue into free cash flow.</p>
-    <p class="inv-muted">Metrics snapshot from stockanalysis.com, taken <span data-draw="asof-range" data-source="summary">—</span>. Not investment advice: a screen to decide what to research next.</p>
+    <p class="inv-muted">Prices, moving averages and RSI update each weeknight (latest close <span data-draw="asof-range" data-source="summary" data-field="last_as_of" data-row="0">—</span>). Valuation, growth and analyst figures come from a stockanalysis.com snapshot taken <span data-draw="fund-asof-range" data-source="summary">—</span>, with price-based ratios rescaled to the latest close. Not investment advice: a screen to decide what to research next.</p>
   </header>
 
   <nav class="inv-tabs" id="tabs" role="tablist" aria-label="Sections">
@@ -223,7 +223,7 @@
           <tbody data-draw="mood-table"></tbody>
         </table>
       </div>
-      <p class="inv-muted" style="margin-top: var(--cds-gap-sm);">These are snapshots, not a live feed. Each reading shows its date. CNN's version uses a 125-day average for momentum and NYSE-wide breadth; this one uses the 50 days of S&amp;P prices available and the breadth of your own list.</p>
+      <p class="inv-muted" style="margin-top: var(--cds-gap-sm);">The S&amp;P 500, stocks-vs-bonds, junk-spread and your-stocks price readings refresh each weeknight; the two options readings are a snapshot. Each reading shows its date. CNN's version uses a 125-day average for momentum and NYSE-wide breadth; this one uses a 50-day average and the breadth of your own list.</p>
     </div>
   </section>
 
@@ -316,7 +316,7 @@
   <section id="portfolio" class="inv-panel" hidden>
     <div class="inv-card" id="pf-intro">
       <h2>Portfolio</h2>
-      <p class="inv-muted">Holdings you add here are saved to your account and only you can see them. Values use each stock's snapshot price, dated at the top of the page. The model portfolio, risk and return figures are rough estimates built from that snapshot, not financial advice.</p>
+      <p class="inv-muted">Holdings you add here are saved to your account and only you can see them. Values use each stock's latest close, dated at the top of the page. The model portfolio, risk and return figures are rough estimates built from that snapshot, not financial advice.</p>
     </div>
 
     <section class="inv-kpis" id="pf-kpis" aria-label="Net worth">
@@ -464,6 +464,7 @@
       const ups = signals.map((s) => s.upside).filter((u) => u !== null).sort((a, b) => a - b);
       const mid = ups.length ? (ups.length % 2 ? ups[(ups.length - 1) / 2] : (ups[ups.length / 2 - 1] + ups[ups.length / 2]) / 2) : null;
       const dates = metrics.map((r) => r.as_of).filter(Boolean).sort();
+      const fdates = metrics.map((r) => r.fund_as_of || r.as_of).filter(Boolean).sort();
       return [{
         tracked: metrics.length,
         below_200: below,
@@ -473,6 +474,8 @@
         burning: metrics.filter((r) => n(r.fcf) !== null && n(r.fcf) < 0).length,
         first_as_of: dates[0] || null,
         last_as_of: dates[dates.length - 1] || null,
+        fund_first_as_of: fdates[0] || null,
+        fund_last_as_of: fdates[fdates.length - 1] || null,
       }];
     },
   });
@@ -561,7 +564,13 @@
   dash.draw('k-burn', summaryDraw('burning', (v) => `${v}`));
   dash.draw('asof-range', (el) => {
     const s = dash.data('summary');
-    el.textContent = s.status === 'ok' && s.data[0] ? `${F.date(s.data[0].first_as_of)} to ${F.date(s.data[0].last_as_of)}` : '—';
+    el.textContent = s.status === 'ok' && s.data[0] ? F.date(s.data[0].last_as_of) : '—';
+  });
+  dash.draw('fund-asof-range', (el) => {
+    const s = dash.data('summary');
+    if (s.status !== 'ok' || !s.data[0]) { el.textContent = '—'; return; }
+    const a = s.data[0].fund_first_as_of, b = s.data[0].fund_last_as_of;
+    el.textContent = a === b ? F.date(a) : `${F.date(a)} to ${F.date(b)}`;
   });
 
   dash.draw('theme-pills', (el) => {
