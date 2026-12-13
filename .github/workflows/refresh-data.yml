@@ -1,0 +1,73 @@
+name: Refresh data
+
+on:
+  schedule:
+    # 01:30 UTC Tuesday to Saturday = weekday evenings in New York, after Massive
+    # publishes the day's closes (8:15 PM ET). Saturday's run re-downloads full history.
+    - cron: "30 1 * * 2-6"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Re-download every ticker's full history
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check for the Massive API key
+        id: key
+        env:
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+        run: |
+          if [ -z "$MASSIVE_API_KEY" ]; then
+            echo "::notice::MASSIVE_API_KEY is not set, so the refresh was skipped."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # SHA-256 repo: actions/checkout doesn't support it, so use plain git.
+      - name: Checkout (SHA-256 repo)
+        if: steps.key.outputs.present == 'true'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 --initial-branch=main .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git fetch --depth=1 origin main
+          git checkout -B main FETCH_HEAD
+
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.present == 'true'
+        with:
+          node-version: 22
+
+      - name: Refresh prices
+        if: steps.key.outputs.present == 'true'
+        env:
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+          FULL: ${{ inputs.full && '1' || '' }}
+        run: node scripts/refresh.mjs
+
+      - name: Commit changes
+        if: steps.key.outputs.present == 'true'
+        run: |
+          git add site/data history
+          if git diff --cached --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Refresh market data $(date -u +%Y-%m-%d)"
+          git push origin main
