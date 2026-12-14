@@ -5,6 +5,11 @@ on:
     # 01:30 UTC Tuesday to Saturday = weekday evenings in New York, after Massive
     # publishes the day's closes (8:15 PM ET). Saturday's run re-downloads full history.
     - cron: "30 1 * * 2-6"
+  # Lets Claude (or any tool with write access to the repo) start a refresh:
+  # POST /repos/{owner}/{repo}/dispatches with {"event_type": "refresh-data"}.
+  # Add "client_payload": {"full": true} for a full re-download.
+  repository_dispatch:
+    types: [refresh-data]
   workflow_dispatch:
     inputs:
       full:
@@ -57,7 +62,7 @@ jobs:
         if: steps.key.outputs.present == 'true'
         env:
           MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
-          FULL: ${{ inputs.full && '1' || '' }}
+          FULL: ${{ (inputs.full || github.event.client_payload.full) && '1' || '' }}
         run: node scripts/refresh.mjs
 
       - name: Commit changes
