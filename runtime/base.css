@@ -63,3 +63,12 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
 #dash-root [data-draw^="mood-gauge"] svg { max-width: 340px; margin: 0 auto; }
 .dash-skeleton { color: transparent !important; background: var(--color-border-line); border-radius: 4px; }
 .dash-local-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-align: center; padding: var(--cds-gap-md); }
+/* Full chart view */
+table[data-source="metrics"] tbody td:first-child[role="button"], table[data-source="model"] tbody td:first-child[role="button"], table[data-source="positions"] tbody td:first-child[role="button"] { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.inv-chartdlg { width: min(1200px, 96vw); height: min(760px, 92vh); padding: 0; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); color: var(--color-fg); font-family: var(--font-anthropic-sans); overflow: hidden; }
+.inv-chartdlg[open] { display: flex; flex-direction: column; }
+.inv-chartdlg::backdrop { background: rgba(0, 0, 0, 0.5); }
+.inv-chartdlg-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-md); padding: var(--cds-pad-sm) var(--cds-gap-md); border-bottom: 1px solid var(--color-border-line); }
+.inv-chartdlg-head .inv-muted { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.inv-chartdlg-head button { margin-left: auto; font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.inv-chartdlg-body { flex: 1; min-height: 0; }

@@ -8,6 +8,7 @@ Snapshot data, not a live feed. Not investment advice.
 
 - `site/page.html`: the dashboard page (markup, styles and the research scripts).
 - `site/portfolio.js`, `site/mood.js`, `site/options.js`, `site/portfolio.css`: the Portfolio, Market mood and Options tabs.
+- `site/chart.js`: the full chart view. Clicking a ticker opens TradingView's Advanced Chart widget (display-only, delayed stock prices, loaded from TradingView only when opened).
 - `site/data/`: the data snapshot. `datasets.json` maps each dataset id to its file; `params.json` holds the portfolio dial defaults.
 - `runtime/`: `dash-lite.js`, a small stand-in for the `dash` API the page scripts use (datasets, calcs, drawings, params), plus the base design tokens and the HTML shell.
 - `scripts/build.mjs`: assembles `dist/`.
