@@ -22,7 +22,7 @@ const html = readFileSync(join(root, 'runtime/shell.html'), 'utf8')
   .replace('<!--PAGE-->', page);
 writeFileSync(join(out, 'index.html'), html);
 
-for (const f of ['portfolio.css', 'mood.js', 'options.js']) cpSync(join(root, 'site', f), join(out, f));
+for (const f of ['portfolio.css', 'mood.js', 'options.js', 'chart.js']) cpSync(join(root, 'site', f), join(out, f));
 for (const f of ['dash-lite.js', 'base.css']) cpSync(join(root, 'runtime', f), join(out, f));
 writeFileSync(join(out, 'portfolio.js'), readFileSync(join(root, 'site/portfolio.js'), 'utf8')
   .replace('only you can see what you save here.', 'they are saved in this browser only.'));
