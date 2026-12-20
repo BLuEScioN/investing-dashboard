@@ -1,9 +1,10 @@
 // dash-lite: a small stand-in for the dashboard runtime the page was written against.
 // It gives the page's scripts the same `dash` API (data, calc, draw, params) and a
 // `claude.use('db' | 'user')` shim, backed by static files and this browser's localStorage.
+// Holdings and cash are also synced to the site's own storage (/api/portfolio) when that is set up.
 (() => {
   const DATA_DIR = 'data/';
-  const LS = { params: 'inv:params', holdings: 'inv:holdings', cash: 'inv:cash' };
+  const LS = { params: 'inv:params', holdings: 'inv:holdings', cash: 'inv:cash', sync: 'inv:sync' };
   const manifest = window.__DASH_DATASETS || {};
   const defaults = window.__DASH_PARAMS || {};
 
@@ -122,16 +123,86 @@
       started = true;
       Object.keys(manifest).forEach((id) => { if (!sources[id]) load(id); });
       renderAll();
+      pull();
       let w = window.innerWidth;
       window.addEventListener('resize', () => { if (window.innerWidth !== w) { w = window.innerWidth; schedule(); } });
     },
   };
 
-  // Saved rows: the page writes holdings and cash through claude.use('db'); keep them in this browser.
+  // ---------- Sync with the site's holdings storage ----------
+  // This browser's copy is always kept, so the page works offline or before sync is set up.
+  // state: 'checking' | 'synced' | 'local' (storage not set up) | 'offline' (could not reach it; will retry on next load or save)
+  const SYNC_URL = 'api/portfolio';
+  let syncState = 'checking';
+  const syncInfo = () => readLS(LS.sync, { updated: 0, dirty: false });
+  const setSync = (state) => { syncState = state; document.querySelectorAll('[data-sync-status]').forEach((el) => { el.textContent = SYNC_TEXT[state]; }); };
+  const SYNC_TEXT = {
+    checking: 'Checking where your holdings are saved…',
+    synced: 'Holdings and cash are saved to your private storage on this site and follow you across devices.',
+    local: 'Holdings and cash are saved in this browser only.',
+    offline: 'Holdings and cash are saved in this browser. They could not be synced just now and will sync the next time the page loads.',
+  };
+  const refreshStore = (kind) => { sources[kind] = { status: 'ok', data: storeRows(kind) }; changed(); };
+  const adopt = (remote) => {
+    writeLS(LS.holdings, remote.holdings || {});
+    if (remote.cash) writeLS(LS.cash, remote.cash); else { try { localStorage.removeItem(LS.cash); } catch { /* ignore */ } }
+    writeLS(LS.sync, { updated: remote.updated || 0, dirty: false, ...baseNow() });
+    refreshStore('holdings'); refreshStore('cash');
+  };
+  // What this browser last agreed with the server on, so a clash can be merged instead of losing an edit.
+  const baseNow = () => ({ ids: Object.keys(readLS(LS.holdings, {})), cash: readLS(LS.cash, null) });
+  const mergeWith = (remote) => {
+    const info = syncInfo(), mine = readLS(LS.holdings, {}), base = new Set(info.ids || []), out = { ...(remote.holdings || {}) };
+    Object.entries(mine).forEach(([id, lot]) => { if (!base.has(id)) out[id] = lot; }); // lots added here
+    base.forEach((id) => { if (!(id in mine)) delete out[id]; }); // lots removed here
+    const myCash = readLS(LS.cash, null), cashChanged = JSON.stringify(myCash) !== JSON.stringify(info.cash === undefined ? null : info.cash);
+    return { updated: remote.updated, holdings: out, cash: cashChanged ? myCash : remote.cash };
+  };
+  const hasLocal = () => Object.keys(readLS(LS.holdings, {})).length > 0 || readLS(LS.cash, null) !== null;
+  let pushing = Promise.resolve();
+  const push = () => { pushing = pushing.then(() => pushNow(false), () => pushNow(false)); return pushing; };
+  const pushNow = async (retried) => {
+    if (syncState === 'local' || !syncInfo().dirty) return;
+    try {
+      const res = await fetch(SYNC_URL, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ base: syncInfo().updated, holdings: readLS(LS.holdings, {}), cash: readLS(LS.cash, null) }) });
+      if (res.status === 409 && !retried) {
+        // Another device saved first: fold this browser's edits into its copy and save once more.
+        const current = (await res.json()).current, merged = mergeWith(current);
+        adopt(merged); writeLS(LS.sync, { updated: current.updated, dirty: true, ids: Object.keys(current.holdings || {}), cash: current.cash || null });
+        return pushNow(true);
+      }
+      if (!res.ok) { setSync(res.status === 503 || res.status === 404 ? 'local' : 'offline'); return; }
+      writeLS(LS.sync, { updated: (await res.json()).updated, dirty: false, ...baseNow() }); setSync('synced');
+    } catch { setSync('offline'); }
+  };
+  const pull = async () => {
+    setSync('checking');
+    try {
+      const res = await fetch(SYNC_URL, { cache: 'no-store' });
+      const type = res.headers.get('content-type') || '';
+      if (res.status === 404 || res.status === 503 || res.status === 405) { setSync('local'); return; }
+      if (!res.ok || !type.includes('json')) { setSync('offline'); return; }
+      const remote = await res.json(), info = syncInfo();
+      setSync('synced');
+      const firstSync = !remote.updated && hasLocal();
+      if (firstSync || (info.dirty && info.updated === remote.updated)) { writeLS(LS.sync, { ...info, updated: remote.updated || 0, dirty: true }); await push(); return; }
+      if (remote.updated && !info.updated && info.dirty) {
+        // This browser has never synced but already holds lots: keep both sets (lot ids are random, so they can't clash).
+        const mine = readLS(LS.holdings, {}), cash = remote.cash || readLS(LS.cash, null);
+        adopt({ updated: remote.updated, holdings: { ...mine, ...(remote.holdings || {}) }, cash });
+        writeLS(LS.sync, { updated: remote.updated, dirty: true, ids: Object.keys(remote.holdings || {}), cash: remote.cash || null }); await push(); return;
+      }
+      if (info.dirty) { await push(); return; } // unsynced edits here and a newer copy there: the save merges them
+      if (remote.updated && remote.updated !== info.updated) adopt(remote); // newer copy from another device wins
+    } catch { setSync('offline'); }
+  };
+  const touched = () => { writeLS(LS.sync, { ...syncInfo(), dirty: true }); push(); };
+
+  // Saved rows: the page writes holdings and cash through claude.use('db'); keep them in this browser and sync.
   const doc = (path) => {
     const h = path.match(/portfolio\/holdings\/([^/]+)$/);
     const isCash = /\/cash$/.test(path);
-    const refresh = (kind) => { sources[kind] = { status: 'ok', data: storeRows(kind) }; changed(); };
+    const refresh = (kind) => { refreshStore(kind); touched(); };
     return {
       async set(v) {
         if (h) { const all = readLS(LS.holdings, {}); all[h[1]] = v; writeLS(LS.holdings, all); refresh('holdings'); return; }

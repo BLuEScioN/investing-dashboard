@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "serve": "npm run build && npx --yes http-server dist -p 8080 -c-1",
-    "test": "node test/refresh.test.mjs && node test/signals.test.mjs",
+    "test": "node test/refresh.test.mjs && node test/signals.test.mjs && node test/portfolio-api.test.mjs && node test/portfolio-alerts.test.mjs",
     "refresh": "node scripts/refresh.mjs"
   },
   "dependencies": {

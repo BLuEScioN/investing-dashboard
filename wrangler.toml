@@ -1,0 +1,11 @@
+# Cloudflare Pages settings. The deploy workflow adds the KV binding for holdings
+# storage at deploy time (see scripts/cloudflare.mjs), so no namespace id lives here.
+name = "investing-dashboard"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Holdings sync stays off until both are filled in (README, "Synced holdings").
+# Neither is a secret: they identify the Access login that guards the site.
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""

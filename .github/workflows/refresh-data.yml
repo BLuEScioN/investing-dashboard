@@ -80,3 +80,15 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "Refresh market data $(date -u +%Y-%m-%d)"
           git push origin main
+
+      # Reads the holdings saved on the site, and emails what is new. Nothing about
+      # holdings is committed or logged. Skips itself until its secrets exist.
+      - name: Portfolio alerts
+        if: steps.key.outputs.present == 'true'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: a518f095cccf684e32e1114987f6d1fd
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+        run: node scripts/portfolio-alerts.mjs

@@ -51,3 +51,17 @@ After the prices, the same workflow runs `scripts/signals.mjs`, which applies fi
 `npm test` checks the refresh against a fake API, and the signal rules against made-up price series.
 
 The repo uses SHA-256 git objects, which `actions/checkout` doesn't support, so the workflow checks out with `git init --object-format=sha256` and a shallow fetch.
+
+## Synced holdings
+
+Holdings and cash are always kept in the browser. When the pieces below exist they are also saved to the site's own storage, so they follow you across devices and the nightly job can check them.
+
+- `functions/api/portfolio.js` is a Pages Function at `/api/portfolio`. It stores one JSON document in a Workers KV namespace (`investing-dashboard-portfolio`). Every request must carry a valid Cloudflare Access token for this site, checked against `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` in `wrangler.toml`. Until both are filled in, it answers 503 and the page stays browser-only.
+- The deploy workflow runs `node scripts/cloudflare.mjs bind`, which finds or creates the namespace and binds it. That needs "Workers KV Storage: Edit" on `CLOUDFLARE_API_TOKEN`; without it the deploy still goes out, unsynced.
+- Stored: ticker, shares, cost, purchase date and account type per lot, plus a cash figure. Cloudflare encrypts KV at rest with keys it holds.
+
+## Portfolio alerts
+
+After the nightly refresh, `scripts/portfolio-alerts.mjs` reads the saved holdings, applies its rules (thresholds in `RULES` at the top: concentration by stock and theme, take profit, tax-loss harvest, and stock signals on things you hold), and emails what is new through Resend. The run after Friday's close sends a weekly summary. Emails give percentages only, never dollar amounts or share counts. Nothing about holdings is committed or logged; what has been sent is remembered in the KV namespace.
+
+Secrets: `RESEND_API_KEY` and `ALERT_EMAIL` (the address to send to; with no verified domain, Resend only delivers to the address of the Resend account). The step skips itself until they exist.
