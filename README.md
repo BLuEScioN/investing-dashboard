@@ -28,7 +28,8 @@ npm run serve   # builds dist/ and serves it on http://localhost:8080
 
 - on every push to `main`,
 - after any workflow listed under `workflow_run` finishes successfully on `main` (commits made with the Actions token don't trigger `push`), so a future data-refresh workflow should be named `Refresh data` or added to that list,
-- or by hand from the Actions tab.
+- by hand from the Actions tab,
+- or by a `repository_dispatch` event of type `deploy`.
 
 It reads the API token from the `CLOUDFLARE_API_TOKEN` repo secret and skips the deploy, without failing, when the secret is missing.
 
@@ -41,7 +42,7 @@ What it refreshes:
 - `site/data/volatility.json` and `correlations.json`, from the last 90 trading days.
 - `site/data/market.json`: S&P 500 vs its 50-day average, stocks vs Treasuries over 20 days, and the junk-bond spread from FRED. The two options readings stay as a snapshot.
 
-Daily closes are kept in `history/closes.csv` (about 400 days; not deployed). The first run downloads every ticker's history, which takes about 17 minutes at the free rate limit. After that, each night is one request per trading day. Saturday's run re-downloads everything so splits are picked up. You can also run it by hand from the Actions tab, with "full" for a complete re-download.
+Daily closes are kept in `history/closes.csv` (about 400 days; not deployed). The first run downloads every ticker's history, which takes about 17 minutes at the free rate limit. After that, each night is one request per trading day. Saturday's run re-downloads everything so splits are picked up. You can also run it by hand from the Actions tab, with "full" for a complete re-download, or with a `repository_dispatch` event of type `refresh-data` (`client_payload: {"full": true}` for a full re-download).
 
 Fundamentals (`site/data/metrics.csv` columns other than the price fields) and the options files are updated by hand: edit them and push to `main`.
 

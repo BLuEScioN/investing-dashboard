@@ -10,6 +10,10 @@ on:
     workflows: ["Refresh data"]
     types: [completed]
     branches: [main]
+  # Lets Claude (or any tool with write access to the repo) start a deploy:
+  # POST /repos/{owner}/{repo}/dispatches with {"event_type": "deploy"}.
+  repository_dispatch:
+    types: [deploy]
   workflow_dispatch:
 
 permissions:
