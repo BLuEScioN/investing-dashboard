@@ -60,6 +60,10 @@ jobs:
           FULL: ${{ inputs.full && '1' || '' }}
         run: node scripts/refresh.mjs
 
+      - name: Work out signals
+        if: steps.key.outputs.present == 'true'
+        run: node scripts/signals.mjs
+
       - name: Commit changes
         if: steps.key.outputs.present == 'true'
         run: |

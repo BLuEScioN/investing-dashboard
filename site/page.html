@@ -61,6 +61,7 @@
 
   <nav class="inv-tabs" id="tabs" role="tablist" aria-label="Sections">
     <button type="button" class="inv-tab" role="tab" data-tab="research" aria-selected="true">Research</button>
+    <button type="button" class="inv-tab" role="tab" data-tab="signals" aria-selected="false">Signals</button>
     <button type="button" class="inv-tab" role="tab" data-tab="mood" aria-selected="false">Market mood</button>
     <button type="button" class="inv-tab" role="tab" data-tab="options" aria-selected="false">Options</button>
     <button type="button" class="inv-tab" role="tab" data-tab="portfolio" aria-selected="false">Portfolio</button>
@@ -190,6 +191,39 @@
       <dt>Score</dt><dd>0 to 5, one point each for value, growth, cash generation, balance sheet and trend. A quick screen, not a verdict.</dd>
     </dl>
   </details>
+  </section>
+
+  <section id="signals" class="inv-panel" hidden>
+    <div class="inv-card" id="sig-intro">
+      <h2>Signals: what changed and what to look at</h2>
+      <p class="inv-lede" data-draw="sig-takeaway" data-source="alerts">—</p>
+      <details class="inv-help" open><summary>What this is and how to use it</summary>
+        <p>Each weeknight, after prices update, a set of fixed rules runs over every stock you track. A signal is a prompt to look, not an instruction to trade and not a prediction. <b>New</b> means the rule started to hold at the latest close. <b>Cleared</b> means it held the night before and no longer does. Click a ticker for its full chart.</p>
+        <p>Before acting on a buy signal, check two things: the Market mood tab (extreme fear is a better time to add than extreme greed) and the Portfolio tab (whether you already hold a lot of that stock or theme).</p>
+      </details>
+    </div>
+    <div class="inv-card" id="sig-new">
+      <h2>New since the last close</h2>
+      <ul class="pf-actions" data-draw="sig-new-list" data-source="alerts"></ul>
+    </div>
+    <div class="inv-card" id="sig-all">
+      <h2>Every signal in force</h2>
+      <div class="inv-tablewrap">
+        <table class="inv-table" data-source="alerts" data-row-key="id" aria-label="Signals in force">
+          <thead><tr><th data-field="ticker">Ticker</th><th data-field="title">Signal</th><th data-field="reason">Why</th><th data-field="since">Since</th><th data-field="price">Price</th><th data-field="rsi">RSI</th><th data-field="vs_ma200">vs 200-day</th><th data-field="upside">To target</th></tr></thead>
+          <tbody data-draw="sig-table"></tbody>
+        </table>
+      </div>
+      <details class="inv-help"><summary>What each signal means</summary>
+        <p><b>Quality on sale</b> (possible buy): passes at least 3 of the 4 fundamentals checks from the scorecard (reasonable forward P/E, 25%+ forecast growth, 20%+ free-cash-flow margin, more cash than debt), analysts' average target is at least 20% above the price, and the stock is either 25% or more under its 52-week high or has an RSI of 35 or less. It finds good businesses that have been marked down. It does not tell you the fall is over.</p>
+        <p><b>Oversold</b> (possible buy): RSI under 30. RSI measures how one-sided the last 14 days of trading were, from 0 to 100. Under 30 means selling has been unusually heavy.</p>
+        <p><b>Trend turned up / Trend broke</b>: the price crossed its 200-day average, the line many investors use for the long-term trend. These show for one night, on the day of the cross.</p>
+        <p><b>Running hot</b> (caution): RSI of 70 or more and 25% or more above the 200-day average. Strong, but stretched.</p>
+        <p><b>Above analyst target</b> (caution): the price is at least 5% over analysts' average target.</p>
+        <p><b>Big jump / Big drop</b>, <b>52-week high / low</b> (worth a look): a one-day move of 8% or more, or a close at the highest or lowest price in a year.</p>
+        <p>Prices are from the latest close. Fundamentals and analyst targets are a hand-collected snapshot (the date is in the page header), so after a sharp market move the targets can lag.</p>
+      </details>
+    </div>
   </section>
 
   <section id="mood" class="inv-panel" hidden>
@@ -777,5 +811,6 @@
 </script>
 
 <script src="portfolio.js"></script>
+<script src="signals.js"></script>
 <script src="mood.js"></script>
 <script src="options.js"></script>

@@ -2,7 +2,7 @@
 // to open TradingView's Advanced Chart widget for it. The widget is display-only and
 // loads from TradingView's servers; it is created only when a chart is opened.
 (() => {
-  const TABLES = 'table[data-source="metrics"], table[data-source="model"], table[data-source="positions"]';
+  const TABLES = 'table[data-source="metrics"], table[data-source="model"], table[data-source="positions"], table[data-source="alerts"]';
   const WIDGET_SRC = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
   let dlg = null;
 

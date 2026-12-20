@@ -266,7 +266,7 @@ window.pfShowTab = (id) => {
   dash.setLink(id);
 };
 document.querySelectorAll('.inv-tab').forEach((b) => b.addEventListener('click', () => window.pfShowTab(b.getAttribute('data-tab'))));
-{ const h = location.hash.slice(1); if (['portfolio', 'mood', 'options'].includes(h)) window.pfShowTab(h); }
+{ const h = location.hash.slice(1); if (['signals', 'portfolio', 'mood', 'options'].includes(h)) window.pfShowTab(h); }
 window.addEventListener('beforeprint', () => document.querySelectorAll('.inv-panel').forEach((s) => { s.hidden = false; }));
 
 // Dials: values from params, changes go to params (no query uses them, so nothing re-runs remotely).

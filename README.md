@@ -45,6 +45,8 @@ Daily closes are kept in `history/closes.csv` (about 400 days; not deployed). Th
 
 Fundamentals (`site/data/metrics.csv` columns other than the price fields) and the options files are updated by hand: edit them and push to `main`.
 
-`npm test` checks the refresh against a fake API.
+After the prices, the same workflow runs `scripts/signals.mjs`, which applies fixed rules (thresholds at the top of the file) to every stock and writes `site/data/alerts.json` for the Signals tab. `history/signals-state.json` remembers which signals were in force, so each night can say what is new and what cleared. It needs no API key.
+
+`npm test` checks the refresh against a fake API, and the signal rules against made-up price series.
 
 The repo uses SHA-256 git objects, which `actions/checkout` doesn't support, so the workflow checks out with `git init --object-format=sha256` and a shallow fetch.
