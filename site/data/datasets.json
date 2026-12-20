@@ -7,6 +7,7 @@
   "market": { "file": "market.json", "format": "json" },
   "options_summary": { "file": "options_summary.json", "format": "json" },
   "options_expiries": { "file": "options_expiries.json", "format": "json" },
+  "alerts": { "file": "alerts.json", "format": "json" },
   "holdings": { "store": "holdings" },
   "cash": { "store": "cash" }
 }
