@@ -7,5 +7,5 @@ compatibility_date = "2026-12-01"
 [vars]
 # Holdings sync stays off until both are filled in (README, "Synced holdings").
 # Neither is a secret: they identify the Access login that guards the site.
-ACCESS_TEAM_DOMAIN = ""
+ACCESS_TEAM_DOMAIN = "fancy-feather-cad2.cloudflareaccess.com"
 ACCESS_AUD = ""
