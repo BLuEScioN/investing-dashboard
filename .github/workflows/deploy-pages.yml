@@ -77,6 +77,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
+          # Bind the holdings store (Workers KV) if the token allows it; otherwise deploy without it.
+          node scripts/cloudflare.mjs bind
           # Create the Pages project the first time; after that this fails harmlessly.
           npx --yes wrangler@4 pages project create "$PAGES_PROJECT" --production-branch=main || true
           npx --yes wrangler@4 pages deploy dist --project-name="$PAGES_PROJECT" --branch=main --commit-hash="$(git rev-parse HEAD)" --commit-dirty=true
